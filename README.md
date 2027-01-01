@@ -1,55 +1,115 @@
-# NVDUY LAB 1.9
+# NVDUY LAB
 
-Phòng thí nghiệm thuật toán độc lập, dùng React, TypeScript và Vite. Các mô phỏng và phông chữ đều chạy cục bộ. Lựa chọn giao diện và danh sách yêu thích được ghi vào bộ nhớ trình duyệt.
+Phòng thí nghiệm thuật toán tương tác của Nguyễn Vũ Duy. Bạn nhập dữ liệu, chạy từng bước và xem thuật toán thay đổi dữ liệu đó ra sao, ngay trên trình duyệt.
 
-## Bản FINAL cho InfinityFree
+**Dùng thử:** <https://nvduylab.42web.io>
 
-Gói `NVDUY-LAB-v1.9-FINAL-InfinityFree.zip` chứa toàn bộ tệp cho thư mục gốc của tên miền mới. Giải nén trên máy và đưa sáu mục bên trong vào đúng `htdocs`. Giữ lại `.htaccess`. Không cần cài Node.js hoặc tạo MySQL trên hosting.
+## 16 thuật toán
 
-Để tạo lại gói này từ mã nguồn, dùng Node.js 22.12+ hoặc 24 LTS, chạy `npm ci`, `npm test` và `npm run build:infinityfree`. Nén nội dung bên trong `dist-infinityfree`, gồm cả `.htaccess`. Thư mục này cần Apache, mod_rewrite và PHP 8.x khi chạy thử. Vite dùng `scripts/infinityfree.ts` để đưa mẫu `scripts/infinityfree.php`, danh sách trang và HTML đã biên dịch vào `index.php`. URL chuẩn, Open Graph, robots và sitemap tự nhận tên miền. Các mô phỏng vẫn chạy trên trình duyệt. Bản cho InfinityFree dùng chế độ riêng và bỏ qua `LAB_ORIGIN`.
+| Chủ đề | Thuật toán |
+|---|---|
+| Sắp xếp | Merge Sort, Bubble Sort, Selection Sort, Insertion Sort, Quick Sort |
+| Tìm kiếm | Linear Search, Binary Search |
+| Đồ thị | BFS, DFS, Dijkstra, A\* |
+| Học máy | K-Means (kèm K-Medians), KNN, hồi quy tuyến tính, hồi quy logistic, Gradient Descent |
 
-## Chạy bản đã biên dịch cho XAMPP
+## Tính năng
 
-Nếu đã có bản 1.8, giải nén **NVDUY-LAB-v1.9-xampp-update.zip** vào `C:\xampp\htdocs\` và cho phép ghi đè thư mục `nvduy-lab`. Giữ lại `.htaccess`. Mở <http://localhost/nvduy-lab/> và nhấn Ctrl + F5 để tải lại lần đầu. Chỉ cần Apache để chạy bản thử.
+- **Chạy từng bước:** phát tự động, tạm dừng, tua lại và đổi tốc độ.
+- **Dữ liệu tự chọn:** nhập dãy số, vẽ bản đồ có tường và trọng số, hoặc đặt điểm trên biểu đồ. Mã seed như `9-42` giúp tạo lại đúng một dãy số.
+- **Mã nguồn song song:** mã giả, Python, JavaScript và C++17, đánh dấu dòng tương ứng với bước đang xem.
+- **So sánh:** chạy 2–4 mô phỏng trên cùng dữ liệu, đối chiếu số bước, kết quả và thời gian tính.
+- **Tự kiểm tra:** đoán thao tác tiếp theo rồi xem giải thích.
+- **Chia sẻ:** sao chép liên kết mở lại đúng thí nghiệm, xuất ảnh PNG hoặc file JSON.
+- **Thư viện:** tìm kiếm không cần gõ dấu, lọc theo chủ đề và độ khó, lưu thuật toán yêu thích.
 
-Nếu cài từ đầu, dùng **NVDUY-LAB-v1.0-xampp.zip**. Giải nén vào `C:\xampp\htdocs\` để có `C:\xampp\htdocs\nvduy-lab\index.html` và `.htaccess` trong cùng thư mục. Giải nén lần lượt **NVDUY-LAB-v1.1-xampp-update.zip**, **NVDUY-LAB-v1.2-xampp-update.zip**, **NVDUY-LAB-v1.3-xampp-update.zip**, **NVDUY-LAB-v1.4-xampp-update.zip**, **NVDUY-LAB-v1.5-xampp-update.zip**, **NVDUY-LAB-v1.6-xampp-update.zip**, **NVDUY-LAB-v1.7-xampp-update.zip** và **NVDUY-LAB-v1.8-xampp-update.zip**, rồi áp dụng **NVDUY-LAB-v1.9-xampp-update.zip** vào cùng thư mục htdocs và cho phép ghi đè. Bật Apache trong XAMPP rồi mở <http://localhost/nvduy-lab/>. Nếu Apache dùng cổng riêng, thêm cổng sau localhost.
+Mọi phép tính chạy trên trình duyệt. Website không gửi dữ liệu bạn nhập lên máy chủ và không cần cơ sở dữ liệu. Giao diện sáng hoặc tối và danh sách đã lưu nằm trong `localStorage` của thiết bị.
 
-Thử tải lại <http://localhost/nvduy-lab/sorting/merge-sort>. Nếu Apache trả lỗi 404, kiểm tra tệp `.htaccess`, mô-đun `mod_rewrite` và quyền `AllowOverride` của thư mục. Bản này dùng đường dẫn cố định `/nvduy-lab/`.
+## Công nghệ
 
-## Phát triển từ mã nguồn
+- React 19, React Router 7, TypeScript
+- Vite để phát triển và build
+- Biểu đồ tự vẽ bằng SVG và CSS, không dùng thư viện biểu đồ
+- Web Worker để đo thời gian tính, tách khỏi phần vẽ
+- Vitest cho thuật toán, Playwright cho giao diện
 
-Dùng Node.js 22.12+ hoặc 24 LTS. Trong thư mục chứa `package.json`, chạy `npm ci` rồi `npm run dev`.
+## Chạy trên máy
 
-- `npm test` kiểm tra thuật toán, dữ liệu và đồng hồ phát.
-- `npx playwright install chromium` cài trình duyệt thử nghiệm. Sau đó chạy `npm run test:browser`. Có thể đặt biến môi trường `LAB_URL` thành URL thử nghiệm có dấu / ở cuối.
-- `npm run build:xampp` xuất nội dung cho thư mục `htdocs/nvduy-lab` vào `dist-xampp`.
-- `npm run build` xuất bản dùng cho gốc tên miền vào `dist`.
+Cần [Node.js](https://nodejs.org) 22.12 trở lên hoặc 24 LTS.
 
-Mã mô phỏng nằm trong `src/merge`, `src/arrays`, `src/graph` và `src/ml`, điều khiển dùng chung trong `src/ui` và bảng màu trong `src/palette.css`. Giấy phép phông chữ nằm trong `public/fonts`.
+```
+git clone https://github.com/vuduy67ai/nvduy-lab.git
+cd nvduy-lab
+npm ci
+npm run dev
+```
 
-## Tiến độ #NVDUYLAB
+Sau đó mở địa chỉ hiện trong cửa sổ lệnh, thường là <http://localhost:5173>.
 
-- **1.0** đã có nhận diện nvduy.lab, giao diện sáng tối, điều hướng, trang 404 và mô phỏng Merge Sort trên trang chủ lẫn trang Thực nghiệm. Khẩu hiệu là “Hiểu thuật toán từng bước một.”
-- Đã thử gói XAMPP dưới đường dẫn `/nvduy-lab/` trên Apache 2.4 với Chromium, gồm màn hình 320–1920 px và cảm ứng mô phỏng. Chưa xác nhận trên XAMPP Windows hay máy di động thật.
-- **1.1** đã có thư viện ở `/thu-vien`, tìm kiếm không dấu, bộ lọc qua URL, Big O và 7 thuật toán có thể chạy thử. Dữ liệu thư viện ở `src/library/catalog.ts`. Sáu mô phỏng dạng cột nằm trong `src/arrays` và chỉ tải khi mở.
-- **1.2** đã thống nhất bộ điều khiển ở `src/simulation` cho 7 thuật toán. Có thể phóng to, đổi tốc độ, tua từng bước, nhập dãy và tái tạo dữ liệu bằng mã như `9-42`. Giữ nguyên dữ liệu của từng thuật toán trong khi chuyển trang. Dừng mô phỏng nếu thẻ trình duyệt bị ẩn.
-- **1.3** đã bổ sung các ô giá trị, chỉ số, chốt và ba bộ đếm cho 7 thuật toán. Merge Sort có chế độ xem theo lượt và từng bước. Có thể thử dãy tăng dần, giảm dần và gần tăng dần. Binary Search luôn sắp xếp trước khi tìm.
-- **1.4** đã thêm BFS, DFS, Dijkstra và A* ở /graph/bfs, /graph/dfs, /graph/dijkstra và /graph/a-star. Bốn thuật toán dùng chung lưới 17 × 9, di chuyển theo bốn hướng. Có thể đặt tường và chi phí từ 2 đến 9, kéo hai đầu, tạo mê cung từ seed, theo dõi thứ tự duyệt, số bước và tổng chi phí. Kết quả đã được đối chiếu trên 120 lưới ngẫu nhiên và 60 mê cung. Dữ liệu thử còn trong phiên điều hướng và đặt lại khi tải lại trang.
-- **1.5** đã có 16 thuật toán. Mục Học máy ở `/thu-vien?topic=ml` có K-Means (kèm K-Medians), K-Nearest Neighbors, hồi quy tuyến tính, hồi quy logistic và Gradient Descent. KNN và hồi quy logistic dùng chung điểm dữ liệu và điểm truy vấn. Hồi quy tuyến tính dùng x/5 khi học và hiển thị hệ số trên trục x gốc. Gradient Descent dùng hàm bậc hai một biến.
-- **1.6** thêm Mã nguồn và Lịch sử cho cả 16 thuật toán. Mã giả, Python, JavaScript và C++17 nằm trong `src/inspect`, chỉ tải khi mở bảng tương ứng. Trình phát đánh dấu thao tác đại diện, hiển thị biến và ngăn xếp của mã minh họa, hỗ trợ sao chép mã kèm dữ liệu hiện tại. Lịch sử ghi mốc mỗi 16 bước và lưu phần thay đổi giữa các mốc trong phiên.
-- **1.7** đã có bảng so sánh tại `/so-sanh`, dùng chung dữ liệu trong từng nhóm và cùng thanh phát cho 2–4 mô phỏng. Thời gian tính được đo riêng trong Web Worker. Mã nằm ở `src/compare`.
-- **1.8** đã có nội dung và câu hỏi dự đoán theo bước cho 16 thí nghiệm và K-Medians. Dấu trang dùng localStorage. Có thể khôi phục cấu hình từ URL hoặc JSON và xuất biểu đồ PNG cho mô phỏng đơn và bảng so sánh.
-- **1.9** tách các trang theo nhu cầu, giảm số lần dựng lại biểu đồ, sửa lỗi xuất tâm cụm và giữ giá trị tìm kiếm khi chuyển trang. Trang chủ có các mốc Merge Sort, mục đã lưu và ví dụ BFS so với Dijkstra. Hướng dẫn có mục lục. Đã tạo bản FINAL cho thư mục gốc của tên miền InfinityFree riêng.
+## Các lệnh
 
-## Kiểm tra trước khi phát hành
+| Lệnh | Công dụng |
+|---|---|
+| `npm run dev` | Chạy bản phát triển |
+| `npm run check` | Kiểm tra kiểu TypeScript |
+| `npm test` | Kiểm tra thuật toán và dữ liệu |
+| `npm run test:browser` | Kiểm tra giao diện trên Chromium |
+| `npm run build` | Build cho gốc tên miền, xuất ra `dist` |
+| `npm run build:xampp` | Build cho XAMPP, xuất ra `dist-xampp` |
+| `npm run build:infinityfree` | Build cho InfinityFree, xuất ra `dist-infinityfree` |
+| `npm run preview` | Xem thử bản trong `dist` |
 
-1. Chạy `npm ci`, `npm test` và `npm run build:xampp`. Kiểm tra trên Apache sau khi ghi đè lên phiên bản liền trước.
-2. Đặt `LAB_URL` thành URL có dấu gạch chéo ở cuối, chạy `npm run test:browser`. Kiểm tra mở thẳng đường dẫn, thao tác bằng phím và cảm ứng, chia sẻ, nhập JSON, xuất PNG và cả hai giao diện.
-3. Nếu cần bản tĩnh riêng cho tên miền đã biết, đặt `LAB_ORIGIN` thành địa chỉ gốc HTTPS và chạy `npm run build`. Vite tự tạo sitemap, robots, ảnh xem trước và HTML riêng cho từng đường dẫn từ `src/metadata.ts`. Bước này tạo tệp trong `dist` trên máy đang biên dịch. Không gửi dữ liệu lên hosting. Bản XAMPP bỏ qua biến này.
-4. Với bản tĩnh dùng LAB_ORIGIN, kiểm tra tệp `.htaccess` và `_routes` trong thư mục xuất, mã HTTP 404 và URL chính tắc. Trên Apache có mod_headers, các tệp JS và CSS mang mã phiên bản được lưu đệm một năm. HTML được xác thực lại khi mở.
+Trước khi chạy `test:browser` lần đầu, cài Chromium bằng `npx playwright install chromium`. Để kiểm tra một website đang chạy, đặt biến môi trường `LAB_URL` thành địa chỉ của website, có dấu `/` ở cuối.
 
-## Kiến trúc
+## Triển khai
 
-- React Router trong `src/main.tsx` tải từng màn hình. Dữ liệu thí nghiệm được giữ trong phiên điều hướng. Chia sẻ và kiểm tra cấu hình đặt ở `src/share`.
-- Đồng hồ ở `src/simulation` cung cấp mốc cho các nút và giá trị liên tục cho SVG. Merge Sort cập nhật trực tiếp các điểm chuyển động. K-Means gộp mẫu kéo theo khung hình và chỉ tính đường mức trong vùng có dữ liệu.
-- `src/compare` dùng lại kết quả của các cột không đổi, giữ tối đa một bộ cột trước đó. Worker đo thời gian hoạt động độc lập với luồng vẽ. Khung hình chỉ hiển thị kết quả tính cục bộ.
+**XAMPP**
+
+1. Chạy `npm run build:xampp`.
+2. Chép toàn bộ nội dung trong `dist-xampp`, gồm cả `.htaccess`, vào `htdocs/nvduy-lab`.
+3. Bật Apache rồi mở <http://localhost/nvduy-lab/>.
+
+Bản này dùng đường dẫn cố định `/nvduy-lab/`, nên giữ nguyên tên thư mục. Nếu tải lại trang con bị lỗi 404, kiểm tra `mod_rewrite` và `AllowOverride` của Apache.
+
+**InfinityFree**
+
+1. Chạy `npm run build:infinityfree`.
+2. Chép toàn bộ nội dung trong `dist-infinityfree`, gồm cả `.htaccess`, vào `htdocs` của tên miền.
+
+Bản này cần Apache và PHP 8. File `index.php` chỉ tạo tiêu đề, mô tả, `robots.txt` và `sitemap.xml` theo tên miền. Không cần MySQL.
+
+**Hosting Apache khác**
+
+Đặt biến môi trường `LAB_ORIGIN` thành địa chỉ gốc HTTPS, ví dụ `https://example.com`, rồi chạy `npm run build`. Vite sẽ tạo thêm sitemap, robots, ảnh xem trước và HTML riêng cho từng trang.
+
+## Cấu trúc thư mục
+
+```
+nvduy-lab/
+├── public/          Logo, phông chữ và .htaccess
+├── scripts/         Tạo metadata và bản build cho InfinityFree
+├── src/
+│   ├── arrays/      Sắp xếp và tìm kiếm trên dãy số
+│   ├── merge/       Merge Sort
+│   ├── graph/       Tìm đường trên lưới
+│   ├── ml/          Học máy
+│   ├── simulation/  Bộ điều khiển phát, tua và tốc độ
+│   ├── inspect/     Mã nguồn và lịch sử từng bước
+│   ├── compare/     So sánh thuật toán
+│   ├── learn/       Bài học và câu hỏi
+│   ├── library/     Danh mục, tìm kiếm, mục đã lưu
+│   ├── share/       Liên kết, JSON và ảnh PNG
+│   ├── pages/       Trang chủ, hướng dẫn, giới thiệu
+│   └── ui/          Thành phần dùng chung
+└── tests/           *.test.ts cho thuật toán, *.spec.ts cho giao diện
+```
+
+Để sửa tên, mô tả hoặc độ khó của thuật toán, xem `src/library/catalog.ts`.
+
+## Dự án liên quan
+
+[nvduy](https://nvduy.42web.io) là portfolio và sổ tay học tập, có các bài viết về trí tuệ nhân tạo và khai phá dữ liệu.
+
+## Giấy phép phông chữ
+
+Phông Geist và Geist Mono dùng giấy phép OFL, đặt trong `public/fonts`.
