@@ -1,0 +1,296 @@
+.stage-top .compare-link {
+  margin-right: clamp(10px, 2vw, 32px);
+}
+.stage-top .sharing {
+  margin-inline: clamp(10px, 2vw, 32px) clamp(18px, 2.5vw, 42px);
+}
+.expanded .stage-top .sharing,
+.compare .stage-top .sharing {
+  margin-left: auto;
+}
+.share-action,
+.import-json,
+.bookmark,
+.saved-filter {
+  font-size: 15px;
+  font-weight: 520;
+  color: var(--secondary);
+  gap: 8px;
+}
+.share-action svg,
+.import-json svg {
+  width: 17px;
+  height: 17px;
+}
+.bookmark[aria-pressed='true'],
+.saved-filter[aria-pressed='true'] {
+  color: var(--accent);
+}
+:is(.bookmark, .saved-filter)[aria-pressed='true'] svg {
+  fill: var(--accent);
+}
+.save-note,
+.invalid-link {
+  color: var(--focus);
+  font-size: 14px;
+  margin-block: 12px;
+}
+.library-actions {
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin-top: 10px;
+}
+.library-actions .compare-link {
+  margin-top: 0;
+}
+.library-summary {
+  flex-wrap: wrap;
+  gap: 0 22px;
+  min-height: 52px;
+  height: auto;
+}
+.library-summary .saved-filter {
+  margin-left: auto;
+}
+.library-summary .mono {
+  font-size: 14px;
+}
+.results li {
+  position: relative;
+}
+.results li .bookmark {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+.library .entry .name {
+  min-width: 0;
+}
+.library .entry h2 {
+  overflow-wrap: anywhere;
+}
+.stage .inspect-tabs {
+  gap: clamp(12px, 1.36vw, 28px);
+  container-type: inline-size;
+}
+.stage .inspect-tabs button {
+  white-space: nowrap;
+  font-size: clamp(13px, 4cqw, 15px);
+  letter-spacing: -0.02em;
+}
+@container (max-width:340px) {
+  .stage .inspect-tabs button {
+    font-size: 13px;
+    letter-spacing: -0.035em;
+  }
+}
+.stage .inspect-tabs {
+  justify-content: space-between;
+  gap: 6px;
+}
+.share-box {
+  width: min(530px, calc(100vw - 28px));
+  max-width: none;
+  text-align: left;
+  max-height: 90svh;
+  white-space: normal;
+}
+.share-box > div {
+  padding: clamp(18px, 4vw, 30px);
+}
+.share-box .share-title {
+  margin-bottom: 6px;
+  gap: 10px;
+}
+.share-title .icon {
+  margin-right: -10px;
+}
+.share-box h2 {
+  font-size: clamp(21px, 4vw, 27px);
+  color: var(--ink);
+}
+.share-box p {
+  font-size: 15px;
+  color: var(--secondary);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin: 0 0 16px;
+}
+.share-box .copy-url {
+  gap: 12px;
+  margin: 22px 0 12px;
+}
+.share-box .copy-url input {
+  font: 14px var(--mono);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  height: 43px;
+  padding: 8px 11px;
+  border-radius: var(--radius);
+  flex: 1;
+  min-width: 0;
+}
+.share-box .run {
+  min-width: 0;
+  font-size: 14px;
+  padding-inline: 16px;
+  height: 43px;
+}
+.share-box .copy-url .run svg {
+  fill: none;
+  stroke: currentColor;
+}
+.share-box .share-hint {
+  font-size: 14px;
+}
+.share-box .share-files {
+  border-block: 1px solid var(--line);
+  padding-block: 8px;
+  justify-content: space-between;
+  gap: 0 14px;
+  flex-wrap: wrap;
+}
+.share-box .share-files button {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 530;
+  gap: 7px;
+}
+.share-box .share-files button:hover {
+  color: var(--accent);
+}
+.share-box .share-files svg {
+  height: 17px;
+  width: 17px;
+  color: var(--accent);
+}
+.share-status {
+  font-size: 14px;
+  color: var(--accent);
+}
+.share-status:not(:empty) {
+  padding-top: 14px;
+}
+.share-box [role='alert'] {
+  color: var(--guide);
+}
+@media (min-width: 941px) and (max-width: 1180px) {
+  .stage .inspect-tabs button {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 800px) {
+  .stage-top .share-action span,
+  .stage-top:has(.sharing) .expand span {
+    display: none;
+  }
+  .stage-top .sharing .share-action,
+  .stage-top:has(.sharing) .expand,
+  .stage-top .bookmark {
+    width: 40px;
+    height: 42px;
+    min-width: 0;
+  }
+  .stage-top .sharing {
+    margin-inline: 0 4px;
+  }
+  .stage-top .compare-link {
+    margin-right: 7px;
+  }
+  .stage-top .return-link {
+    min-width: 0;
+  }
+  .stage-top .return-link svg,
+  .stage-top .compare-link svg {
+    flex-shrink: 0;
+  }
+  .library-summary,
+  .library-actions {
+    gap: 0 16px;
+  }
+  .library-summary .mono {
+    font-size: 13px;
+  }
+  .results li .bookmark {
+    right: 0;
+    width: 36px;
+    justify-content: flex-end;
+    padding-right: 3px;
+  }
+}
+@media (max-width: 520px) {
+  .share-box .share-files {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .share-box .share-files button {
+    justify-content: start;
+    height: 42px;
+  }
+  .share-box .copy-url .run {
+    padding-inline: 11px;
+  }
+  .share-box .copy-url .run svg {
+    display: none;
+  }
+  .share-box .copy-url input {
+    font-size: 16px;
+  }
+  .library-actions {
+    justify-content: space-between;
+    margin-top: 6px;
+    gap: 4px;
+  }
+  .library-actions .import-json,
+  .library-actions .compare-link {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .library-actions .import-json svg,
+  .library-actions .compare-link svg {
+    width: 16px;
+    height: 16px;
+  }
+  .stage-top .return-link,
+  .stage-top .compare-link {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .library-summary {
+    gap: 0 10px;
+  }
+  .library-summary button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .stage-top .sharing .share-action,
+  .stage-top:has(.sharing) .expand,
+  .stage-top .bookmark {
+    width: 36px;
+    min-width: 0;
+  }
+  .stage-top .compare-link {
+    margin-right: 2px;
+  }
+  .stage-top .share-action svg,
+  .stage-top .bookmark svg {
+    width: 17px;
+    height: 17px;
+  }
+  .stage-top .return-link,
+  .stage-top .compare-link {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .library-actions .import-json,
+  .library-actions .compare-link {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .stage-top .sharing {
+    margin-right: 0;
+  }
+}

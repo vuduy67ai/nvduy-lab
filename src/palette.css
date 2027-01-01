@@ -1,0 +1,27 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0b0e0f;
+  --ink: #f2f5f3;
+  --secondary: #adb8b6;
+  --line: #2b3334;
+  --accent: #34d399;
+  --guide: #ff6574;
+  --data: #86c5ff;
+  --focus: #f9cb78;
+  --pad: clamp(20px, 5vw, 104px);
+  --radius: 6px;
+  --body: Geist, Arial, sans-serif;
+  --mono: 'Geist Mono', monospace;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --paper: #f8faf8;
+  --ink: #101918;
+  --secondary: #4d5f5b;
+  --line: #cfdad6;
+  --accent: #007453;
+  --guide: #c12d44;
+  --data: #265fad;
+  --focus: #915000;
+}

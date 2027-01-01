@@ -1,0 +1,481 @@
+/* Bộ điều khiển dùng chung cho các biểu đồ */
+.stage {
+  outline: none;
+}
+.stage-top {
+  margin-bottom: 14px;
+}
+.stage-top .return-link {
+  margin: 0;
+}
+.stage-top .expand {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--secondary);
+  gap: 8px;
+}
+.stage-top .expand svg {
+  width: 18px;
+  height: 18px;
+}
+.stage .workspace {
+  align-items: start;
+}
+.transport {
+  margin-top: 14px;
+  gap: clamp(12px, 1.7vw, 32px);
+}
+.step-buttons {
+  gap: 4px;
+}
+.transport .speed {
+  margin-left: auto;
+}
+.transport select {
+  font-size: 14px;
+  min-width: 78px;
+}
+.transport .run {
+  min-width: 136px;
+}
+.stage .board .bar {
+  padding-bottom: 13px;
+}
+.stage .bar > .mono {
+  color: var(--secondary);
+  min-width: 0;
+}
+.explanation {
+  margin-top: 20px;
+  min-height: 3.2em;
+  color: var(--secondary);
+  max-width: 70ch;
+  line-height: 1.6;
+}
+.data-heading .btn {
+  font-size: 14px;
+  color: var(--secondary);
+}
+.stage .tools {
+  padding: 8px 0 12px;
+  gap: 0 12px;
+}
+.stage .tools .btn {
+  font-size: 15px;
+  font-weight: 520;
+}
+.stage .tools .glyph,
+.data-heading .glyph {
+  width: 17px;
+  height: 17px;
+}
+.stage aside p {
+  margin-bottom: 10px;
+}
+.stage aside .groups {
+  margin-bottom: 8px;
+}
+.stage aside .stat {
+  padding-block: 14px;
+}
+.stage aside .text-link {
+  font-size: 15px;
+  margin-top: 12px;
+}
+.seed-hint {
+  margin-top: 14px;
+}
+.seed-hint code {
+  color: var(--accent);
+  font-size: 15px;
+}
+.seed-fields {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  gap: 20px;
+}
+.seed-fields label {
+  font-size: 14px;
+}
+.seed-fields input,
+.seed-fields select {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  margin-top: 6px;
+  height: 46px;
+  padding: 8px 10px;
+  font: 460 16px/1.5 var(--mono);
+}
+.seed-fields label,
+.seed-fields input {
+  min-width: 0;
+}
+.seed-fields select {
+  min-width: 98px;
+}
+.seed-fields input[aria-invalid='true'] {
+  border-color: var(--guide);
+}
+.seed-preview {
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+}
+.seed-preview output {
+  display: block;
+  white-space: pre-wrap;
+  font: 490 16px/1.8 var(--mono);
+  color: var(--accent);
+  padding-top: 5px;
+}
+.seed-code {
+  font-size: 14px;
+  color: var(--secondary);
+  border-bottom: 1px solid var(--line);
+  padding-block: 6px;
+}
+.seed-code input {
+  background: none;
+  color: var(--accent);
+  font: 500 15px/1.5 var(--mono);
+  border: 0;
+  padding: 0 2px;
+  text-align: right;
+  max-width: 140px;
+}
+.seed-code .glyph {
+  width: 16px;
+  height: 16px;
+}
+.copy-note:not(:empty) {
+  text-align: right;
+  font-size: 13px;
+  color: var(--accent);
+  padding: 0 10px 6px;
+}
+body:has(.stage.expanded) {
+  overflow: hidden;
+}
+.stage.expanded,
+.stage:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(4vw, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom))
+    max(4vw, env(safe-area-inset-left));
+  background: var(--paper);
+  color: var(--ink);
+  scrollbar-gutter: stable;
+}
+.stage.expanded .stage-top {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 4;
+  border-bottom: 1px solid var(--line);
+  height: clamp(58px, 9vh, 100px);
+  margin: 0 0 clamp(24px, 5vh, 80px);
+  padding-top: env(safe-area-inset-top);
+}
+.stage.expanded .stage-top strong {
+  font-size: clamp(21px, 2.1vw, 46px);
+  font-weight: 580;
+  letter-spacing: -0.04em;
+}
+.stage.expanded .workspace {
+  max-width: 2120px;
+  margin-inline: auto;
+}
+@media (min-width: 941px) and (max-width: 1150px) {
+  .stage .tools .btn {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .stage .workspace {
+    gap: 3vw;
+  }
+}
+@media (max-width: 940px) {
+  .stage .workspace {
+    gap: 25px;
+  }
+  .stage .tools {
+    justify-content: flex-start;
+    gap: 30px;
+  }
+  .stage .step-buttons {
+    gap: 2px;
+  }
+  .stage .lab-heading {
+    margin-bottom: 26px;
+  }
+  .stage .data-heading h2 {
+    font-size: 24px;
+  }
+  .stage aside {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 670px) {
+  .stage {
+    padding-top: 12px;
+  }
+  .stage-top {
+    margin-bottom: 12px;
+  }
+  .stage .lab-heading {
+    margin-bottom: 20px;
+  }
+  .stage-top .expand,
+  .stage-top .return-link {
+    font-size: 14px;
+  }
+  .stage .bar {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .stage .bar > .mono {
+    font-size: 12px;
+  }
+  .stage .step {
+    white-space: nowrap;
+  }
+  .stage .transport {
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .transport .speed span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .transport .speed {
+    margin-left: 0;
+  }
+  .transport .speed select {
+    min-width: 68px;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  .stage .step-buttons {
+    gap: 0;
+  }
+  .transport .run {
+    min-width: 116px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .explanation {
+    font-size: 15px;
+    min-height: 3em;
+    margin-top: 16px;
+  }
+  .stage .tools {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .stage .step-buttons .icon {
+    width: 40px;
+  }
+  .stage .step-buttons .icon svg {
+    width: 17px;
+  }
+  .stage .workspace {
+    gap: 22px;
+  }
+  .stage.expanded {
+    padding-inline: var(--pad);
+  }
+}
+@media (max-width: 374px) {
+  .transport .run {
+    width: 46px;
+    min-width: 46px;
+  }
+  .transport .run span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .stage .bar > .mono,
+  .stage .step {
+    font-size: 11px;
+  }
+  .stage .tools .btn {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .stage.expanded {
+    padding-inline: 14px;
+  }
+  .stage.expanded .stage-top strong {
+    font-size: 20px;
+  }
+  .stage .bar > .mono {
+    overflow-wrap: anywhere;
+  }
+  .seed-fields {
+    gap: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage.expanded .stage-top {
+    height: 48px;
+    margin: 0 0 12px;
+  }
+  .stage.expanded .transport {
+    margin-top: 6px;
+  }
+  .stage.expanded .explanation {
+    margin-top: 8px;
+  }
+  .stage.expanded .board .bar {
+    padding-bottom: 6px;
+  }
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  color: var(--accent);
+  margin-top: 8px;
+}
+.presets button {
+  font-size: 14px;
+  min-height: 40px;
+  font-weight: 530;
+}
+.presets button:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 435px) {
+  .presets {
+    gap: 0 12px;
+  }
+  .presets button {
+    font-size: 13px;
+  }
+}
+.workspace aside {
+  min-width: 0;
+}
+.inspect-tabs {
+  gap: clamp(17px, 2.1vw, 42px);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.inspect-tabs button {
+  font-size: 15px;
+  line-height: 1.3;
+  min-height: 45px;
+}
+.inspect-tabs button:after {
+  bottom: -1px;
+}
+@media (min-width: 941px) {
+  .stage .workspace.inspecting {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 39%);
+    gap: 3vw;
+  }
+  .stage .workspace.inspecting aside {
+    padding-left: 2.4vw;
+  }
+  .stage .workspace.inspecting .board {
+    position: sticky;
+    top: 14px;
+  }
+  .stage.expanded .workspace.inspecting .board {
+    top: 10vh;
+  }
+}
+@media (min-width: 941px) and (max-width: 1199px) {
+  .stage .workspace.inspecting {
+    grid-template-columns: minmax(0, 1fr) minmax(309px, 36%);
+    gap: 2vw;
+  }
+  .stage .workspace.inspecting aside {
+    padding-left: 1.75vw;
+  }
+  .stage .inspect-tabs {
+    gap: 17px;
+  }
+  .stage .inspect-tabs button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 940px) {
+  .stage aside:has(.inspect-tabs) {
+    padding-top: 0;
+  }
+  .inspect-tabs {
+    gap: clamp(20px, 5vw, 34px);
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .inspect-tabs button {
+    font-size: 14px;
+  }
+}
+.compare-link {
+  font-weight: 530;
+  font-size: 15px;
+  min-height: 42px;
+  gap: 9px;
+  color: var(--accent);
+  width: fit-content;
+}
+.compare-link svg {
+  width: 18px;
+  height: 18px;
+}
+.compare-link:hover {
+  color: var(--ink);
+}
+.stage-top .compare-link {
+  margin-left: auto;
+  margin-right: clamp(24px, 3vw, 52px);
+}
+.library-title .compare-link {
+  margin-top: 10px;
+}
+@media (max-width: 670px) {
+  .stage-top .compare-link {
+    font-size: 14px;
+    margin-right: 20px;
+    gap: 6px;
+  }
+  .library-title .compare-link {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 440px) {
+  .stage-top:has(.compare-link) .expand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .stage-top:has(.compare-link) .expand {
+    min-width: 38px;
+  }
+  .stage-top .compare-link {
+    margin-right: 12px;
+  }
+}

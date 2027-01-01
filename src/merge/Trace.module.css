@@ -1,0 +1,28 @@
+.field {
+  position: relative;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 11%, transparent) 0.75px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  border-block: 1px solid var(--line);
+  touch-action: pan-y pinch-zoom;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.field svg {
+  pointer-events: none;
+  overflow: visible;
+}
+.field text {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.track {
+  color: var(--night);
+}
+:global([data-theme='light']) .track {
+  color: var(--day);
+}

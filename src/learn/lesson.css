@@ -1,0 +1,109 @@
+.lesson {
+  min-width: 0;
+  font-size: 15px;
+  animation: enter 0.2s ease-out;
+}
+.lesson section {
+  border-bottom: 1px solid var(--line);
+  padding-block: 23px;
+}
+.lesson section:first-child {
+  padding-top: 10px;
+}
+.stage .lesson h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.stage .lesson p {
+  line-height: 1.7;
+  font-size: 15px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.lesson p strong {
+  font-weight: 560;
+  color: var(--ink);
+}
+.lesson .text-link {
+  margin-top: 16px;
+}
+.lesson .expression {
+  display: block;
+  color: var(--accent);
+  font-size: 15px;
+  padding: 12px 0 12px 14px;
+  border-left: 2px solid var(--accent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    transparent
+  );
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.practice .between {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.practice .between code {
+  color: var(--accent);
+  font-size: 13px;
+}
+.practice .btn {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--accent);
+}
+.practice .btn:hover {
+  color: var(--ink);
+}
+.practice .answers {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.practice .answers button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 15px;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--line);
+  min-height: 46px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.answers svg {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.answers button code {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.answers button[data-tone='no'],
+.answers button[data-tone='no'] code {
+  color: var(--guide);
+}
+.answers button[data-tone='yes'],
+.answers button[data-tone='yes'] code,
+.answers button:enabled:hover {
+  color: var(--accent);
+}
+.answers button[data-tone='yes'],
+.answers button:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.answers button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+@media (max-width: 400px) {
+  .stage .lesson h2 {
+    font-size: 19px;
+  }
+}

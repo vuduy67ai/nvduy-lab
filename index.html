@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0B0E0F" />
+    <meta
+      name="description"
+      content="Thử 16 thuật toán sắp xếp, tìm kiếm, đồ thị và học máy. Thay đổi dữ liệu, xem mã nguồn và tua lại từng bước mô phỏng."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="NVDUY LAB" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Phòng thí nghiệm thuật toán · NVDUY LAB" />
+    <meta property="og:description" content="Khám phá 16 thuật toán qua mô phỏng tương tác." />
+    <title>NVDUY LAB · Phòng thí nghiệm thuật toán</title>
+    <script>
+      try {
+        if (localStorage.getItem('nvduy-lab.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name=theme-color]').content = '#F8FAF8'
+        }
+      } catch {}
+    </script>
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/geist-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/geist-vietnamese-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Hãy bật JavaScript để sử dụng phòng thí nghiệm.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

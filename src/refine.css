@@ -1,0 +1,475 @@
+/* Nút điều khiển dùng chung và tỉ lệ màn hình */
+.route-wait {
+  min-height: 70vh;
+  padding-top: 10vh;
+  font-size: 18px;
+  color: var(--secondary);
+}
+body:has(.route-wait) footer {
+  visibility: hidden;
+}
+.preview .glyph {
+  margin-right: 7px;
+}
+.hero figure {
+  min-width: 0;
+  container-type: inline-size;
+}
+@container (max-width:439px) {
+  .hero .pass-ruler {
+    margin-inline: 7px;
+  }
+}
+.hero .control {
+  padding-top: 5px;
+}
+.pass-ruler {
+  display: flex;
+  justify-content: space-between;
+  margin: 3px 16px 0;
+}
+.pass-ruler button {
+  color: var(--secondary);
+  font: 500 13px var(--mono);
+  min-width: 40px;
+  min-height: 37px;
+  position: relative;
+  transition: color 0.18s;
+}
+.pass-ruler button:before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  height: 6px;
+  top: -4px;
+  left: 50%;
+  background: var(--line);
+}
+.pass-ruler button[aria-pressed='true'],
+.pass-ruler button:hover {
+  color: var(--guide);
+}
+.pass-ruler button[aria-pressed='true']:before {
+  background: currentColor;
+}
+.intro p {
+  text-wrap: pretty;
+}
+.stage:not(.compare) .step-buttons .icon {
+  flex-shrink: 0;
+}
+.stage:not(.compare) .transport {
+  justify-content: flex-start;
+}
+.stage .explanation {
+  text-wrap: pretty;
+}
+.stage .bar {
+  font-variant-numeric: tabular-nums;
+}
+.stage .inspect-tabs {
+  position: relative;
+}
+@media (min-width: 941px) and (max-width: 1199px) {
+  .stage:not(.compare) .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(303px, 32%);
+    gap: 2.5vw;
+  }
+  .stage:not(.compare) .workspace aside {
+    padding-left: 1.7vw;
+  }
+  .stage:not(.compare) .transport {
+    gap: 9px;
+  }
+  .stage:not(.compare) .transport .step-buttons {
+    gap: 1px;
+  }
+  .stage:not(.compare) .transport .step-buttons .icon {
+    width: 40px;
+  }
+  .stage:not(.compare) .transport .run {
+    min-width: 120px;
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 941px) {
+  .stage:not(.compare) .workspace .board {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+  .stage:not(.compare).expanded .workspace .board {
+    top: clamp(65px, 10vh, 115px);
+  }
+}
+/* Giữ tọa độ vùng vẽ ổn định khi chỉnh dữ liệu. Các tab đọc vẫn ghim biểu đồ. */
+.stage:is(.ml-lab, .graph-lab) .workspace:not(.inspecting) .board {
+  position: static;
+}
+@media (max-height: 690px) {
+  .stage:not(.compare) .workspace .board {
+    position: static;
+  }
+}
+@media (max-width: 670px) {
+  .stage:not(.compare) .transport {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .stage:not(.compare) .transport .run {
+    min-width: 106px;
+  }
+  .stage:not(.compare) .transport .step-buttons .icon {
+    width: 37px;
+  }
+  .stage:not(.compare) .transport .speed select {
+    width: 70px;
+    min-width: 0;
+    height: 41px;
+  }
+  .stage:not(.compare) .transport .speed {
+    margin-left: 0;
+  }
+
+  .hero .pass-ruler button {
+    font-size: 12px;
+  }
+  .library .lookup input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 421px) {
+  .stage:not(.compare) .transport .run {
+    width: 44px;
+    min-width: 44px;
+  }
+  .stage:not(.compare) .transport .run span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 355px) {
+  .stage:not(.compare) .transport .step-buttons .icon {
+    width: 35px;
+  }
+}
+@media (min-width: 2050px) {
+  .wrap {
+    width: min(88vw, 2320px);
+  }
+  .hero {
+    gap: clamp(80px, 4vw, 125px);
+  }
+  .hero h1 {
+    font-size: clamp(92px, 4.9vw, 119px);
+  }
+  .hero p,
+  .walk p,
+  .route-demo .lead,
+  .about-lab p {
+    font-size: 24px;
+  }
+  .reading:not(.guide) {
+    max-width: 1650px;
+  }
+  .reading.guide {
+    max-width: 1970px;
+  }
+  .guide .row p,
+  .reading .lead,
+  .reading li,
+  .stage aside p,
+  .stage aside .lesson p,
+  .preview p,
+  .stage .explanation,
+  .entry p,
+  .library .entry {
+    font-size: 20px;
+  }
+  .inspect-tabs button,
+  .stage .inspect-tabs button,
+  .stage .btn,
+  .stage .step,
+  .stage .bar > .mono,
+  .control .mono,
+  header nav a,
+  .stage .stat,
+  .library-filters .filters button {
+    font-size: 18px;
+  }
+  .stage .workspace:not(.inspecting) aside {
+    padding-left: 48px;
+  }
+  .stage .transport {
+    gap: 30px;
+  }
+  .entry h2 {
+    font-size: 34px;
+  }
+  .hero h1 span:before {
+    left: calc(-1 * max(6vw, 50vw - 1160px));
+  }
+}
+.route-demo {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+  gap: clamp(38px, 6vw, 120px);
+  padding-block: clamp(54px, 6vw, 110px);
+}
+.route-demo .lead {
+  max-width: 42ch;
+}
+.route-map svg {
+  width: 100%;
+  border-block: 1px solid var(--line);
+  color: var(--accent);
+  padding-block: 6px;
+}
+.route-choices {
+  margin: 28px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.route-choices button {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  color: var(--secondary);
+  align-items: center;
+  padding-block: 15px;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.23s;
+}
+.route-choices button span:first-child {
+  font-size: clamp(19px, 1.65vw, 36px);
+  font-weight: 540;
+  letter-spacing: -0.034em;
+}
+.route-choices button span:first-child:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  vertical-align: middle;
+  border-radius: 50%;
+  margin-right: 11px;
+  border: 1px solid var(--secondary);
+}
+.route-choices button[aria-pressed='true'] span:first-child:before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.route-choices button:is(:hover, [aria-pressed='true']) {
+  color: var(--ink);
+}
+.route-choices button[aria-pressed='true'] b {
+  color: var(--accent);
+}
+.route-choices button b,
+.route-choices button span + span {
+  font: 500 clamp(14px, 1.15vw, 22px) var(--mono);
+  text-align: right;
+}
+.route-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--secondary);
+  margin-top: 16px;
+  font-size: clamp(14px, 1.06vw, 21px);
+}
+.route-note span {
+  color: var(--accent);
+  font: 500 1em var(--mono);
+}
+.route-signal {
+  stroke-dasharray: 1;
+  animation: draw-route 0.7s cubic-bezier(0.33, 0, 0.24, 1) both;
+}
+@keyframes draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 940px) {
+  .route-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .route-demo h2 br {
+    display: none;
+  }
+  .route-demo .lead {
+    max-width: 65ch;
+  }
+  .route-demo .text-link {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .route-demo {
+    padding-block: 42px;
+  }
+  .route-demo .lead {
+    font-size: 16px;
+  }
+  .route-choices {
+    margin-top: 18px;
+  }
+  .route-choices button {
+    gap: 5px;
+    padding-block: 10px;
+  }
+  .route-choices button span:first-child {
+    font-size: 17px;
+  }
+  .route-choices button span:first-child:before {
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+  }
+  .route-note {
+    gap: 5px 10px;
+    font-size: 13px;
+  }
+  .route-choices button b,
+  .route-choices button span + span {
+    font-size: 13px;
+  }
+  .collection-heading:has(.filters button:nth-child(3)) .filters {
+    justify-content: space-between;
+  }
+}
+/* Mục lục hướng dẫn */
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(192px, 23%) minmax(0, 1fr);
+  gap: 5vw;
+  align-items: start;
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.guide-toc {
+  position: sticky;
+  top: 16px;
+  padding-block: 22px;
+}
+.guide-toc > div {
+  position: relative;
+  max-height: calc(100svh - 95px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.guide-toc a {
+  display: block;
+  padding: 9px 6px 9px 17px;
+  font-size: clamp(14px, 1.06vw, 20px);
+  border-left: 1px solid var(--line);
+  color: var(--secondary);
+  transition: color 0.18s;
+}
+.guide-toc a:hover {
+  color: var(--ink);
+}
+.guide-toc a[aria-current] {
+  border-color: var(--guide);
+  color: var(--accent);
+}
+.guide-toc a:focus-visible {
+  outline-offset: -2px;
+}
+.guide-toc label {
+  display: none;
+}
+.guide .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 19px;
+  scroll-margin-top: 18px;
+}
+.guide .row p {
+  max-width: 72ch;
+}
+.guide .row:first-child {
+  border-top: 0;
+  margin-top: 0;
+}
+.guide .row .text-link {
+  margin-top: 20px;
+}
+.guide .chapters {
+  min-width: 0;
+}
+.guide .row code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .guide-body {
+    display: block;
+  }
+  .guide-toc {
+    top: 0;
+    background: var(--paper);
+    z-index: 2;
+    padding: 7px 0;
+    border-block: 1px solid var(--line);
+  }
+  .guide-toc > div {
+    display: none;
+  }
+  .guide-toc label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--secondary);
+    font-size: 14px;
+    gap: 10px;
+  }
+  .guide-toc select {
+    font: 500 16px var(--body);
+    border: 0;
+    background: var(--paper);
+    color: var(--accent);
+    max-width: 73%;
+    height: 44px;
+    text-align: right;
+  }
+  .guide .row {
+    scroll-margin-top: 61px;
+    padding-top: 25px;
+    margin-top: 28px;
+  }
+}
+.missing-trace {
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+  margin-bottom: 34px;
+}
+.missing-trace .error-code {
+  margin: 0;
+}
+.missing-trace svg {
+  width: min(55%, 530px);
+}
+.missing .text-link {
+  margin-right: 28px;
+}
+@media (max-width: 680px) {
+  .missing-trace svg {
+    width: 40%;
+  }
+  .missing-trace .error-code {
+    font-size: clamp(74px, 17vw, 110px);
+  }
+}

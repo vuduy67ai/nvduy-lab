@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-xampp/
+dist-infinityfree/
+playwright-report/
+test-results/
+.env*
+*.log
+.DS_Store
