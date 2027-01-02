@@ -3,7 +3,7 @@ import { stepLabels, type Frame } from '../arrays/frame'
 import type { Pass } from '../merge/model'
 import { cellName, type Board } from '../graph/board'
 import type { Trace } from '../graph/search'
-import type { Frame as Learning, Settings, Data } from '../ml/model'
+import { trainingPoints, type Frame as Learning, type Settings, type Data } from '../ml/model'
 
 export type Input =
   | { type: 'array'; id: ArrayId; frames: Frame[]; goal?: number }
@@ -28,6 +28,7 @@ export const names = {
   'linear-regression': 'linear_fit',
   'logistic-regression': 'logistic_fit',
   'gradient-descent': 'descend',
+  'neural-network': 'neural_fit',
 }
 type Vars = Record<string, string>
 interface State {
@@ -154,9 +155,10 @@ export function timeline(input: Input) {
       outside: 'Vượt miền',
       cycle: 'Dao động',
     }
+    const learned = trainingPoints(data.points, s).length
     for (const f of input.frames) {
       const vars: Vars = {}
-      if (f.kind !== 'curve') vars.n = String(data.points.length)
+      if (f.kind !== 'curve') vars.n = String(learned)
       let detail = ''
       if (f.kind === 'neighbors') {
         vars.k = String(s.k)
@@ -175,6 +177,20 @@ export function timeline(input: Input) {
           vars.k = String(s.k)
           vars.centers = f.centers.map((c) => '(' + num(c.x) + ', ' + num(c.y) + ')').join('  ')
           detail = (s.median ? 'L1' : 'SSE') + ' = ' + num(f.loss)
+        } else if (f.kind === 'net') {
+          const short = (n: number) => n.toFixed(2)
+          vars.rate = String(s.rate)
+          vars.h = String(s.hidden)
+          for (let j = 0; j < s.hidden; j++)
+            vars['w[' + j + ']'] =
+              '[' +
+              f.weights
+                .slice(4 * j, 4 * j + 4)
+                .map(short)
+                .join(', ') +
+              ']'
+          vars.b = short(f.weights.at(-1)!)
+          detail = 'Log loss = ' + num(f.loss)
         } else {
           vars.rate = String(s.rate)
           vars.w = num(f.kind === 'line' ? 5 * f.w : f.w)

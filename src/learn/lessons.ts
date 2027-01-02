@@ -221,4 +221,17 @@ export const lessons: Record<AlgorithmId | 'k-medians', Lesson> = {
       'Tốc độ học quá nhỏ làm chậm hội tụ. Bước quá lớn có thể gây dao động hoặc vượt miền hiển thị.',
     use: 'Tối ưu trọng số của mô hình hồi quy và nhiều mô hình học máy khác.',
   },
+  'neural-network': {
+    principle:
+      'Mỗi nơ-ron ẩn kẻ một đường thẳng, rồi dùng hàm tanh để nén kết quả về khoảng từ −1 đến 1. Nơ-ron đầu ra cộng các kết quả theo trọng số u. Nhiều đường thẳng ghép lại thành một ranh giới cong.',
+    formula: 'P(B) = σ(Σ uⱼ · tanh(aⱼx/2 + bⱼy + cⱼ) + d)',
+    meaning:
+      'Lan truyền ngược bắt đầu từ sai số ở đầu ra, rồi tính xem từng trọng số góp bao nhiêu vào sai số đó. Gradient descent dùng kết quả này để chỉnh mọi trọng số cùng lúc.',
+    example:
+      'Mẫu Vòng tròn với seed 42 có 52 điểm để học và 26 điểm kiểm tra. Sau 100 vòng, một nơ-ron chỉ đoán đúng khoảng 62% điểm kiểm tra. Với bốn nơ-ron, mạng đoán đúng cả 26 điểm.',
+    strength: 'Tách được hai lớp mà một đường thẳng không tách nổi, như vòng tròn hoặc chéo góc.',
+    limit:
+      'Khó giải thích từng trọng số. Kết quả phụ thuộc cách khởi tạo, và quá nhiều nơ-ron có thể học thuộc dữ liệu ít ỏi.',
+    use: 'Nhận dạng ảnh, giọng nói, văn bản và các bài toán có quan hệ phức tạp giữa đầu vào với kết quả.',
+  },
 }

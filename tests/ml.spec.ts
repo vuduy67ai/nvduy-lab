@@ -46,7 +46,7 @@ test('bộ lọc Học máy, K-Means, đổi cách tính tâm, tạo lại mẫu
 }) => {
   await p.goto('thu-vien')
   await button(p, 'Học máy').click()
-  await expect(p.locator('.entry')).toHaveCount(5)
+  await expect(p.locator('.entry')).toHaveCount(6)
   await p.locator('.entry', { hasText: 'K-Means' }).click()
   await expect(p.locator('.density path')).toHaveCount(24)
   await expect(p.locator('.cluster-center')).toHaveCount(3)
@@ -74,7 +74,7 @@ test('bộ lọc Học máy, K-Means, đổi cách tính tâm, tạo lại mẫu
   await button(p, 'Tạo mẫu').click()
   await expect(p.locator('.sample-dot').first()).toHaveAttribute('transform', first!)
   await p.locator('.return-link').click()
-  await expect(p.locator('.entry')).toHaveCount(5)
+  await expect(p.locator('.entry')).toHaveCount(6)
   await p.locator('.entry', { hasText: 'K-Means' }).click()
   await expect(p.locator('.cluster-center')).toHaveCount(8)
   await p.getByRole('link', { name: 'Cách đọc biểu đồ' }).click()

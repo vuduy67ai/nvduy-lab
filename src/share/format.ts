@@ -3,7 +3,15 @@ import { speeds } from '../simulation/player'
 import { fromSeed, type DataSet } from '../simulation/dataset'
 import type { Config, Group } from '../compare/study'
 import type { Input } from '../inspect/model'
-import type { Settings, Data, Source, XY } from '../ml/model'
+import {
+  hiddenSizes,
+  largestK,
+  shapes,
+  type Settings,
+  type Data,
+  type Source,
+  type XY,
+} from '../ml/model'
 import type { Board } from '../graph/board'
 
 export const maxBytes = 128 * 1024
@@ -25,7 +33,7 @@ export type Snapshot = {
   rates?: number[]
 }
 const models: Record<Source, AlgorithmId[]> = {
-  binary: ['knn', 'logistic-regression'],
+  binary: ['knn', 'logistic-regression', 'neural-network'],
   cluster: ['k-means'],
   line: ['linear-regression'],
   curve: ['gradient-descent'],
@@ -50,7 +58,7 @@ export function capture(
     if (group === 'graph') return { ...comp, board }
     return {
       ...comp,
-      picks: models[group],
+      picks: group === 'binary' ? picks : models[group],
       data,
       settings,
       rates: group === 'line' || group === 'curve' ? rates : undefined,
@@ -69,7 +77,7 @@ export function capture(
   }
 }
 function check(value: unknown): asserts value {
-  if (!value) throw Error('Dữ liệu không đúng định dạng NVDUY LAB 1.8.')
+  if (!value) throw Error('Dữ liệu không đúng định dạng của NVDUY LAB.')
 }
 function integer(n: number, lo: number, hi: number) {
   check(Number.isInteger(n) && n >= lo && n <= hi)
@@ -100,7 +108,7 @@ const rates = [0.01, 0.03, 0.05, 0.1, 0.15, 0.3, 0.5, 0.8, 1]
 function validRate(r: number, g: Group) {
   return rates.includes(r) && (g !== 'line' || r <= 0.5)
 }
-function model(g: Source, s?: Settings, d?: Data, knn = false) {
+function model(g: Source, s?: Settings, d?: Data, votes = false) {
   check(s && d && Array.isArray(d.points))
   const n = d.points.length
   if (g === 'curve') check(n === 0)
@@ -108,7 +116,6 @@ function model(g: Source, s?: Settings, d?: Data, knn = false) {
   const points = d.points.map((p) => ({ ...point(p), label: integer(p.label, 0, 1) as 0 | 1 }))
   if (g === 'binary') check(points.some((p) => p.label === 0) && points.some((p) => p.label === 1))
   const k = integer(s.k, 1, 15)
-  if (knn) check(k % 2 === 1 && k <= n)
   if (g === 'cluster') check(k >= 2 && k <= Math.min(n, 8))
   check(
     validRate(s.rate, g) &&
@@ -122,9 +129,17 @@ function model(g: Source, s?: Settings, d?: Data, knn = false) {
     steps: s.steps,
     curvature: s.curvature,
     target: integer(s.target, -2, 2),
+    // Tệp và liên kết trước bản 2.0 chưa có hai mục này.
+    hidden: s.hidden ?? 4,
+    holdout: flag(s.holdout ?? false),
   }
+  check(hiddenSizes.includes(settings.hidden) && (g === 'binary' || !settings.holdout))
+  if (votes) check(k % 2 === 1 && k <= largestK(points, settings))
+  const shape = d.shape
+  check(shape === undefined || (g === 'binary' && Object.hasOwn(shapes, shape)))
   check(g === 'cluster' || !settings.median)
-  return { settings, data: { points, query: point(d.query), seed: seed(d.seed) } }
+  const data: Data = { points, query: point(d.query), seed: seed(d.seed) }
+  return { settings, data: shape ? { ...data, shape } : data }
 }
 // Chỉ lấy các trường đã kiểm tra. Không nhận mã chạy, HTML hoặc URL điều hướng từ tệp.
 export function parse(raw: string): Snapshot {
@@ -138,10 +153,10 @@ export function parse(raw: string): Snapshot {
   check(picks.every((id) => algorithms.some((item) => item.id === id) && groupOf(id) === group))
   check(speeds.includes(speed) && Number.isFinite(step) && step >= 0 && step <= 1024)
   const comp = mode === 'compare'
-  const multi = group === 'sorting' || group === 'searching' || group === 'graph'
+  const multi = ['sorting', 'searching', 'graph', 'binary'].includes(group)
   if (!comp) check(picks.length === 1)
   else if (multi) check(picks.length >= 2)
-  else check(models[group].join() === picks.join())
+  else check(models[group as Source].join() === picks.join())
   if (comp || picks[0] !== 'merge-sort' || v.detail) check(Number.isInteger(step))
   const base: Snapshot = { version: 1, mode, group, picks, speed, step }
   if (group === 'graph')
@@ -168,7 +183,9 @@ export function parse(raw: string): Snapshot {
       detail,
     }
   }
-  const m = model(group, v.settings, v.data, picks.includes('knn'))
+  // So sánh có thể thêm KNN sau, nên K phải hợp lệ dù KNN chưa được chọn.
+  const votes = picks.includes('knn') || (comp && group === 'binary')
+  const m = model(group, v.settings, v.data, votes)
   if (comp && (group === 'line' || group === 'curve')) {
     const rs = v.rates
     check(

@@ -23,7 +23,7 @@ import { dataset, defaults, sourceFor, train } from '../src/ml/model'
 
 const shared: Shared = { inputs: {}, samples: {}, params: {} }
 describe('So sánh trên dữ liệu chung', () => {
-  it('chọn đúng bài toán cho cả 16 thí nghiệm và chỉ cho phép 2–4 cột khác nhau', () => {
+  it('chọn đúng bài toán cho mọi thí nghiệm và chỉ cho phép 2–4 cột khác nhau', () => {
     for (const { id } of algorithms) {
       const group = groupFor(id)
       expect(requestedGroup('?from=' + id)).toEqual({ group, id })
@@ -38,7 +38,7 @@ describe('So sánh trên dữ liệu chung', () => {
         c = { ...c, ...add }
       }
       expect(extra(c)).toBeNull()
-      const count = ['binary', 'cluster', 'searching'].includes(group) ? 2 : 4
+      const count = group === 'binary' ? 3 : ['cluster', 'searching'].includes(group) ? 2 : 4
       expect(jobs(c)).toHaveLength(count)
     }
     expect(requestedGroup('?topic=ml&task=constructor').group).toBe('binary')

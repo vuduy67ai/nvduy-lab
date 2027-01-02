@@ -1,7 +1,7 @@
 import type { Input } from '../inspect/model'
 import { stepLabels } from '../arrays/frame'
 import { cellName } from '../graph/board'
-import { round, sigmoid, score } from '../ml/model'
+import { logit, round, sigmoid, trainingPoints } from '../ml/model'
 export function predict(input: Input, index: number) {
   const j = index + 1
   const limit = input.type === 'grid' ? input.trace.frames.length : input.frames.length
@@ -151,7 +151,7 @@ export function predict(input: Input, index: number) {
     )
   }
   if (f.kind === 'binary') {
-    const p = sigmoid(score(f, input.data.query))
+    const p = sigmoid(logit(f, input.data.query))
     return question(
       'Sau lần cập nhật tới, điểm hỏi thuộc lớp nào?',
       p >= 0.5 ? 'B' : 'A',
@@ -159,7 +159,25 @@ export function predict(input: Input, index: number) {
       'Xác suất lớp B là ' + round(100 * p, 2) + '%. Mô hình chọn B khi xác suất đạt ít nhất 50%.',
     )
   }
-  if ('w' in before) {
+  if (f.kind === 'net' && before.kind === 'net') {
+    const n = trainingPoints(input.data.points, input.settings).length
+    const near = [before.correct, f.correct - 2, f.correct + 2, f.correct - 5, f.correct - 9]
+    return number(
+      'Sau lần cập nhật tới, mạng đoán đúng bao nhiêu trên ' + n + ' điểm đã học?',
+      f.correct,
+      near.filter((v) => v >= 0 && v <= n),
+      'Số điểm đoán đúng đi từ ' +
+        before.correct +
+        ' đến ' +
+        f.correct +
+        ', còn log loss từ ' +
+        round(before.loss, 4) +
+        ' đến ' +
+        round(f.loss, 4) +
+        '. Log loss vẫn có thể giảm khi số điểm đúng đứng yên, vì mạng chắc chắn hơn.',
+    )
+  }
+  if ('w' in before && 'w' in f) {
     const delta = f.w - before.w
     const direction = delta === 0 ? 'Giữ nguyên' : delta > 0 ? 'Tăng' : 'Giảm'
     if (f.kind === 'curve' && before.kind === 'curve') {

@@ -16,8 +16,10 @@ import { solve, type Trace } from '../graph/search'
 import {
   dataset,
   defaults,
+  largestK,
+  logit,
+  startData,
   train,
-  score,
   sigmoid,
   round,
   sourceFor,
@@ -36,6 +38,7 @@ export const sorts = [
   'selection-sort',
 ] as const
 const searches = ['linear-search', 'binary-search'] as const
+export const classifiers = ['knn', 'logistic-regression', 'neural-network'] as const
 export const tasks = {
   binary: 'Phân lớp',
   cluster: 'Phân cụm',
@@ -88,14 +91,24 @@ export function choices(group: Group): readonly AlgorithmId[] {
       ? searches
       : group === 'graph'
         ? graphIds
-        : []
+        : group === 'binary'
+          ? classifiers
+          : []
 }
 export function initial(group: Group, shared: Shared, id?: AlgorithmId, target?: number): Config {
   const options = choices(group)
   const first = id && options.includes(id) ? id : options[0]
-  const picks = options.length
-    ? [first, group === 'graph' && first === 'bfs' ? 'dijkstra' : options.find((x) => x !== first)!]
-    : []
+  const neural = id === 'neural-network'
+  const picks: AlgorithmId[] = neural
+    ? ['logistic-regression', id]
+    : group === 'binary'
+      ? ['knn', 'logistic-regression']
+      : options.length
+        ? [
+            first,
+            group === 'graph' && first === 'bfs' ? 'dijkstra' : options.find((x) => x !== first)!,
+          ]
+        : []
   const source: Source = group in tasks ? (group as Source) : 'binary'
   const ml: MLId =
     source === 'binary'
@@ -105,18 +118,18 @@ export function initial(group: Group, shared: Shared, id?: AlgorithmId, target?:
         : source === 'line'
           ? 'linear-regression'
           : 'gradient-descent'
+  const base: MLId = neural ? id : 'logistic-regression'
   const settings =
     source === 'binary'
       ? {
-          ...(shared.params['logistic-regression'] ?? defaults('logistic-regression')),
+          ...(shared.params[base] ?? defaults(base)),
           k: shared.params.knn?.k ?? 5,
+          hidden: shared.params['neural-network']?.hidden ?? 4,
+          holdout: (id && shared.params[id as MLId])?.holdout ?? neural,
         }
       : (shared.params[ml] ?? defaults(ml))
-  const data = shared.samples[source] ?? dataset(source)
-  const k =
-    source === 'binary'
-      ? Math.min(settings.k, data.points.length - (data.points.length % 2 === 0 ? 1 : 0))
-      : settings.k
+  const data = shared.samples[source] ?? (neural ? startData(id) : dataset(source))
+  const k = source === 'binary' ? Math.min(settings.k, largestK(data.points, settings)) : settings.k
   const numbers = (first && shared.inputs[first]) ?? {
     values: first === 'merge-sort' ? example : sample,
   }
@@ -152,15 +165,22 @@ export function jobs(c: Config): Job[] {
     case 'graph':
       return picks.map((id) => ({ kind: 'graph', id: id as GraphId, board }))
     case 'binary':
-      return [
-        { kind: 'model', id: 'knn', data, s },
-        {
-          kind: 'model',
-          id: 'logistic-regression',
-          data,
-          s: { ...defaults('logistic-regression'), rate: s.rate, steps: s.steps },
-        },
-      ]
+      return picks.map((pick) => {
+        const id = pick as (typeof classifiers)[number]
+        const { rate, steps, holdout } = s
+        // Chỉ đưa vào các tham số mô hình dùng tới, để đổi K không làm mô hình khác học lại.
+        const own =
+          id === 'knn'
+            ? s
+            : {
+                ...defaults(id),
+                rate,
+                steps,
+                holdout,
+                ...(id === 'neural-network' && { hidden: s.hidden }),
+              }
+        return { kind: 'model', id, data, s: own }
+      })
     case 'cluster':
       return [false, true].map((median) => ({
         kind: 'model',
@@ -213,7 +233,10 @@ export function prepareLanes(plans: Job[], previous: Lane[]): Lane[] {
         const equal = (Object.keys(job.s) as (keyof Settings)[]).every((k) => job.s[k] === old.s[k])
         if (!equal) continue
         if (old.data === job.data) return lane
-        if (job.id === 'logistic-regression' && old.data.points === job.data.points)
+        if (
+          (job.id === 'logistic-regression' || job.id === 'neural-network') &&
+          old.data.points === job.data.points
+        )
           return { ...lane, job }
       }
     }
@@ -346,8 +369,8 @@ export function report(l: Lane, step: number): Report {
       ],
       detail: 'Dự đoán bằng đa số trong ' + s.k + ' láng giềng gần nhất.',
     }
-  if (f.kind === 'binary') {
-    const p = sigmoid(score(f, l.job.data.query))
+  if (f.kind === 'binary' || f.kind === 'net') {
+    const p = sigmoid(logit(f, l.job.data.query))
     return {
       state,
       stats: [

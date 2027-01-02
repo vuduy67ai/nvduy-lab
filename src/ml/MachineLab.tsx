@@ -10,18 +10,26 @@ import { Action, Tool } from '../ui/Controls'
 import {
   dataset,
   defaults,
+  hiddenSizes,
+  largestK,
+  logit,
+  shapes,
   sourceFor,
+  startData,
   round,
   train,
-  score,
+  trainingPoints,
   sigmoid,
   type Frame,
   type Data,
+  type Shape,
   type Source,
   type Settings,
 } from './model'
 import { tone } from './Density'
 import { Plot, type ToolName } from './Plot'
+import { Network } from './Network'
+import { Scores } from './Scores'
 import './ml.css'
 
 const short: Record<MLId, string> = {
@@ -30,6 +38,7 @@ const short: Record<MLId, string> = {
   'linear-regression': 'Tuyến tính',
   'logistic-regression': 'Logistic',
   'gradient-descent': 'Gradient',
+  'neural-network': 'Nơ-ron',
 }
 const names: Record<ToolName, string> = {
   a: 'Lớp A',
@@ -45,6 +54,7 @@ const guides = {
   binary: 'Điểm dự đoán sai',
   neighbors: 'Bán kính',
   curve: 'Tiếp tuyến',
+  net: 'Đường của từng nơ-ron',
 }
 const hints: Record<Source, string> = {
   cluster:
@@ -122,9 +132,12 @@ function explain(f: Frame, data: Data, s: Settings) {
       round(f.loss, 4) +
       '. Các đoạn dọc biểu diễn độ lệch giữa dự đoán và dữ liệu.'
     )
-  const prob = sigmoid(score(f, data.query))
+  const prob = sigmoid(logit(f, data.query))
   return (
     state +
+    (f.kind === 'net' && f.iteration === 1
+      ? 'Lan truyền ngược vừa chỉnh mọi trọng số một lần. '
+      : '') +
     'Xác suất dự đoán cho lớp B tại dấu hỏi là ' +
     round(prob * 100, 1) +
     '%. Với ngưỡng 50%, mô hình chọn lớp ' +
@@ -138,6 +151,7 @@ function equation(values: [number, string][]) {
     .trim()
 }
 function report(f: Frame, data: Data, s: Settings) {
+  const learned = trainingPoints(data.points, s).length
   const err = (n: number) => (n > 0 && n < 0.0001 ? '< 0,0001' : round(n, 4))
   switch (f.kind) {
     case 'cluster':
@@ -170,7 +184,7 @@ function report(f: Frame, data: Data, s: Settings) {
           ['Dự đoán', f.decision === null ? '–' : f.decision ? 'B' : 'A'],
         ],
         title: 'Khoảng cách đến láng giềng',
-        formula: 'K = ' + s.k + '   ·   ' + data.points.length + ' điểm',
+        formula: 'K = ' + s.k + '   ·   ' + learned + ' điểm',
         note: 'KNN sắp xếp các điểm theo khoảng cách Euclid, sau đó lấy đa số trong K phiếu. Nếu hai điểm cách đều, điểm nhập trước được xét trước.',
       }
     case 'line':
@@ -193,15 +207,29 @@ function report(f: Frame, data: Data, s: Settings) {
       return {
         metrics: [
           ['Vòng', f.iteration],
-          ['Đúng', f.correct + '/' + data.points.length],
+          ['Đúng', f.correct + '/' + learned],
           ['Log loss', err(f.loss)],
         ],
         title: 'Mất mát logarit',
-        formula: 'P(B) = ' + round(100 * sigmoid(score(f, data.query)), 1) + '%',
+        formula: 'P(B) = ' + round(100 * sigmoid(logit(f, data.query)), 1) + '%',
         note:
           f.phase === 'ready'
             ? 'Khi các hệ số còn bằng 0, mọi điểm đều có xác suất thuộc lớp B là 50%. Mô hình chọn B từ ngưỡng này.'
             : 'Phía xanh lá có xác suất thuộc lớp B trên 50%. Đường nét đứt là ranh giới 50%. Hãy di chuyển dấu hỏi để so sánh với KNN.',
+      }
+    case 'net':
+      return {
+        metrics: [
+          ['Vòng', f.iteration],
+          ['Đúng', f.correct + '/' + learned],
+          ['Log loss', err(f.loss)],
+        ],
+        title: 'Mất mát logarit',
+        formula: 'P(B) = ' + round(100 * sigmoid(logit(f, data.query)), 1) + '%',
+        note:
+          s.hidden === 1
+            ? 'Một nơ-ron chỉ tạo được một đường thẳng. Thêm nơ-ron để ranh giới bắt đầu uốn cong.'
+            : 'Đường liền nét là ranh giới 50%. Nền càng đậm, mạng càng chắc chắn. Thử giảm số nơ-ron để xem khi nào mạng không còn bao được lớp A.',
       }
     case 'curve':
       return {
@@ -292,12 +320,12 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
   const id = item.id,
     source = sourceFor[id]
   const { state } = useLocation()
-  const data = useMemo(() => samples[source] ?? dataset(source), [samples, source])
+  const data = useMemo(() => samples[source] ?? startData(id), [samples, source, id])
   const s = useMemo(() => {
     const next = params ?? defaults(id)
-    const n = data.points.length
-    return id === 'knn' && next.k > n ? { ...next, k: n % 2 ? n : n - 1 } : next
-  }, [params, id, data.points.length])
+    const k = largestK(data.points, next)
+    return id === 'knn' && next.k > k ? { ...next, k } : next
+  }, [params, id, data.points])
   const [tool, pick] = useState<ToolName>(
     source === 'binary' ? 'query' : source === 'curve' ? 'start' : 'add',
   )
@@ -305,13 +333,16 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
   const [notice, setNotice] = useState({ index: -1, text: '' })
   const [seed, setSeed] = useState(String(data.seed ?? 42))
   // Di chuyển truy vấn chỉ ảnh hưởng đến dự đoán, không huấn luyện lại hồi quy.
-  const query = id === 'logistic-regression' ? null : data.query
+  const query = id === 'logistic-regression' || id === 'neural-network' ? null : data.query
   const frames = useMemo(
     () => train(id, { points: data.points, query: query ?? { x: 0, y: 0 } }, s),
     [id, data.points, query, s],
   )
   const keepStep = useRef(0)
-  const player = usePlayback(frames, id === 'k-means' || id === 'knn' ? 950 : 215)
+  const player = usePlayback(
+    frames,
+    id === 'k-means' || id === 'knn' ? 950 : id === 'neural-network' ? 130 : 215,
+  )
   const { controls, frame: f, index } = player
   useLayoutEffect(() => {
     if (keepStep.current) {
@@ -341,7 +372,7 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
   }
   function generate(code: string) {
     setSeed(code)
-    update(dataset(source, Number(code), source === 'cluster' ? s.k : 3))
+    update(dataset(source, Number(code), source === 'cluster' ? s.k : 3, data.shape))
   }
   const switcher = (
     <div className="ml-links flex" role="group" aria-label="Thí nghiệm học máy">
@@ -403,7 +434,16 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
         ) : f.kind === 'curve' ? (
           <span>Quỹ đạo w</span>
         ) : (
-          <span>{data.points.length} điểm</span>
+          <span className="ml-key">
+            {s.holdout && <i />}
+            {trainingPoints(data.points, s).length} điểm{s.holdout && ' học'}
+            {s.holdout && (
+              <>
+                <i data-held />
+                {data.points.length - trainingPoints(data.points, s).length} điểm kiểm tra
+              </>
+            )}
+          </span>
         )}
         <label className="flex">
           <input type="checkbox" checked={guide} onChange={(e) => toggle(e.target.checked)} />
@@ -435,11 +475,19 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
       <Option
         label="Số láng giềng"
         value={s.k}
-        values={[1, 3, 5, 7, 9, 11, 13, 15].filter((v) => v <= data.points.length)}
+        values={[1, 3, 5, 7, 9, 11, 13, 15].filter((v) => v <= largestK(data.points, s))}
         onPick={(k) => change({ k })}
       />
     ) : (
       <>
+        {id === 'neural-network' && (
+          <Option
+            label="Số nơ-ron ẩn"
+            value={s.hidden}
+            values={hiddenSizes}
+            onPick={(hidden) => change({ hidden })}
+          />
+        )}
         {source === 'curve' && (
           <>
             <Option
@@ -482,7 +530,7 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
             configure(defaults(id))
             pick(options.includes('query') ? 'query' : options[0])
             setSeed('42')
-            update(dataset(source))
+            update(startData(id))
           }}
         >
           Mẫu gốc
@@ -515,7 +563,25 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
           </Action>
         </form>
       )}
-      <div className="ml-params">{paramsUI}</div>
+      <div className="ml-params">
+        {source === 'binary' && (
+          <label className="ml-param">
+            Kiểu mẫu
+            <select
+              value={data.shape ?? 'blobs'}
+              aria-label="Kiểu mẫu"
+              onChange={(e) => update(dataset(source, data.seed ?? 42, 3, e.target.value as Shape))}
+            >
+              {Object.entries(shapes).map(([key, name]) => (
+                <option key={key} value={key}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {paramsUI}
+      </div>
       <dl className="metrics" aria-label="Kết quả thí nghiệm">
         {summary.metrics.map(([name, value]) => (
           <div key={name}>
@@ -556,7 +622,9 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
       : index === 0
         ? tool === 'remove'
           ? 'Chạm vào một điểm để xóa. Chọn lại công cụ thêm điểm để kéo điểm.'
-          : hints[source]
+          : id === 'neural-network'
+            ? 'Nhấn Chạy thử để xem ranh giới uốn dần quanh lớp A. Bạn có thể thêm điểm hoặc kéo dấu hỏi.'
+            : hints[source]
         : explain(f, data, s)
   return (
     <Simulation
@@ -569,6 +637,14 @@ export default function MachineLab({ item, samples, params, apply, configure }: 
       chart={chart}
       sidebar={sidebar}
       explanation={explanation}
+      below={
+        source === 'binary' && (
+          <>
+            {f.kind === 'net' && <Network net={f} query={data.query} />}
+            <Scores f={f} data={data} s={s} onHoldout={(holdout) => change({ holdout })} />
+          </>
+        )
+      }
     />
   )
 }

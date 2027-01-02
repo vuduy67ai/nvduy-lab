@@ -29,7 +29,7 @@ for (const [x, rate] of [
   variants.push({ type: 'model', id, settings: s, data: d, frames: train(id, d, s) })
 }
 describe('Mã nguồn và lịch sử', () => {
-  it('mỗi thuật toán đều có mặt', () => expect(new Set(data.map((x) => x.id)).size).toBe(16))
+  it('mỗi thuật toán đều có mặt', () => expect(new Set(data.map((x) => x.id)).size).toBe(17))
   for (const lang of Object.keys(languages) as Language[]) {
     it('từng thao tác trỏ đúng một dòng ' + lang, () => {
       for (const input of [...data, ...variants]) {
@@ -81,6 +81,25 @@ describe('Mã nguồn và lịch sử', () => {
     const listing = program(overview, 'py')
     expect(listing.text).toEqual(program(detail, 'py').text)
     expect(listing.offsets.merging).toBeGreaterThan(0)
+  })
+  it('mã JavaScript chạy thật cho đúng kết quả của mô hình học máy', () => {
+    for (const id of ['logistic-regression', 'neural-network', 'knn'] as const) {
+      const settings = { ...defaults(id), holdout: true, hidden: 3 }
+      const data = dataset('binary', 42, 3, 'ring')
+      const frames = train(id, data, settings)
+      const { text } = program({ type: 'model', id, settings, data, frames }, 'js')
+      const printed: unknown[] = []
+      new Function('console', text)({ log: (v: unknown) => printed.push(v) })
+      const last = frames.at(-1)!
+      if (last.kind === 'neighbors') expect(printed).toEqual(['AB'[last.decision!]])
+      else {
+        const expected =
+          last.kind === 'net' ? last.weights : 'v' in last ? [last.w, last.v, last.b] : []
+        const actual = printed[0] as number[]
+        expect(actual).toHaveLength(expected.length)
+        actual.forEach((v, i) => expect(v).toBeCloseTo(expected[i], 9))
+      }
+    }
   })
   it('lịch sử bằng 0 khi chưa chạy, khung cuối đúng cả sau 200 vòng', () => {
     const id = 'logistic-regression'

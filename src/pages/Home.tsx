@@ -8,6 +8,7 @@ import { Hero } from '../merge/Hero'
 import { Walkthrough } from '../merge/Walkthrough'
 import type { DataSet } from '../simulation/dataset'
 import { RouteDemo } from './RouteDemo'
+import { reveal } from '../motion'
 export function Discover() {
   const saved = useFavorites()
   const choices = {
@@ -20,7 +21,7 @@ export function Discover() {
     <section className="section" aria-labelledby="discover">
       <div className="showcase wrap">
         <div className="collection-heading">
-          <h2 className="title" id="discover">
+          <h2 className="title ruled" id="discover" ref={reveal}>
             Thí nghiệm
           </h2>
           <div role="group" aria-label="Nhóm thí nghiệm" className="filters flex">
@@ -34,9 +35,9 @@ export function Discover() {
             Xem thư viện <Icon name="arrow" />
           </Link>
         </div>
-        <div className="previews" key={current}>
+        <div className="previews" key={current} ref={reveal}>
           {choices[current]!.map((item) => (
-            <Link key={item.id} className="preview" to={item.path}>
+            <Link key={item.id} className="preview" to={item.path} data-frame>
               <div className="diagram">
                 <Sketch id={item.id} />
               </div>
@@ -62,8 +63,10 @@ export function AboutLab() {
   return (
     <section className="section">
       <div className="wrap about-lab">
-        <h2 className="title">Về NVDUY LAB</h2>
-        <div>
+        <h2 className="title ruled" ref={reveal}>
+          Về NVDUY LAB
+        </h2>
+        <div className="rise" ref={reveal}>
           <p>
             Điều gì xảy ra nếu hai số bằng nhau? Một dãy đã sắp xếp có giúp tìm nhanh hơn? Mình tạo
             NVDUY LAB để bạn tự thay đổi dữ liệu và kiểm tra dự đoán của mình.

@@ -85,6 +85,16 @@
     color-mix(in srgb, currentColor 33%, transparent)
   );
 }
+/* Sắp xếp xong, các cột nhún lần lượt từ trái sang phải. */
+.plot[data-settled] .stick {
+  transform-origin: bottom;
+  animation: settle 0.5s calc(var(--i) * 32ms) ease-out;
+}
+@keyframes settle {
+  35% {
+    scale: 1 1.055;
+  }
+}
 .column[data-tone='outside'] .stick {
   opacity: 0.3;
 }

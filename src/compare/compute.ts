@@ -1,6 +1,6 @@
 import type { ArrayId } from '../library/catalog'
 import { route } from '../graph/search'
-import { train, sigmoid, score } from '../ml/model'
+import { train, sigmoid, logit } from '../ml/model'
 import type { Job } from './study'
 
 // Không xây dựng lời giải thích hay các khung hình trong phép đo.
@@ -94,7 +94,7 @@ function solveOnce(job: Exclude<Job, { kind: 'numbers' }>) {
   if (job.kind === 'graph') return route(job.board, job.id).path.length
   const final = train(job.id, job.data, job.s, false)[0]
   if (final.kind === 'neighbors') return final.decision!
-  if (final.kind === 'binary') return sigmoid(score(final, job.data.query))
+  if (final.kind === 'binary' || final.kind === 'net') return sigmoid(logit(final, job.data.query))
   return final.loss
 }
 

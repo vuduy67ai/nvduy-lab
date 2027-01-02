@@ -298,14 +298,9 @@ export async function draw(root: HTMLElement, s: Snapshot, input?: Input): Promi
       const foot = comp ? words(lane.querySelector('.cmp-detail span')) : words(caption ?? null)
       const features = [
         s.goal !== undefined ? 'Tìm ' + s.goal : '',
-        s.settings &&
-        (s.group === 'cluster' || (s.group === 'binary' && (comp ? i === 0 : s.picks[0] === 'knn')))
-          ? 'k = ' + s.settings.k
-          : '',
-        s.settings &&
-        s.group !== 'cluster' &&
-        !s.rates &&
-        !(s.group === 'binary' && (comp ? i === 0 : s.picks[0] === 'knn'))
+        s.settings && (s.group === 'cluster' || s.picks[i] === 'knn') ? 'k = ' + s.settings.k : '',
+        s.settings && s.picks[i] === 'neural-network' ? s.settings.hidden + ' nơ-ron' : '',
+        s.settings && s.group !== 'cluster' && !s.rates && s.picks[i] !== 'knn'
           ? 'η = ' + s.settings.rate
           : '',
         stats || (!comp ? words(lane.querySelector('.bar .step')) : ''),

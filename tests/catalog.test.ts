@@ -4,7 +4,7 @@ import { makeSteps, ordered } from '../src/arrays/steps'
 
 describe('Thư viện', () => {
   it('mỗi đường dẫn xác định một thuật toán', () => {
-    expect(new Set(algorithms.map((a) => a.path)).size).toBe(16)
+    expect(new Set(algorithms.map((a) => a.path)).size).toBe(17)
     expect(lookup('merge-sort').path).toBe('/sorting/merge-sort')
   })
   it('hỗ trợ tên tiếng Việt, từ khóa và giao các bộ lọc', () => {
@@ -12,7 +12,8 @@ describe('Thư viện', () => {
     expect(filterLibrary('  SAP XEP NHANH  ')).toEqual([lookup('quick-sort')])
     expect(filterLibrary('chia doi', 'searching', 'medium')).toEqual([lookup('binary-search')])
     expect(filterLibrary('A*')).toEqual([lookup('a-star')])
-    expect(filterLibrary('hoc may')).toHaveLength(5)
+    expect(filterLibrary('hoc may')).toHaveLength(6)
+    expect(filterLibrary('mang no ron')).toEqual([lookup('neural-network')])
     expect(filterLibrary('k nearest')).toEqual([lookup('knn')])
     expect(filterLibrary('', 'graph')).toHaveLength(4)
     expect(filterLibrary('quick-sort', 'searching')).toEqual([])

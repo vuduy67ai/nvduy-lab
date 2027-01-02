@@ -79,6 +79,40 @@ function SketchPaths({ id }: { id: AlgorithmId }) {
       </>
     )
   }
+  if (id === 'neural-network') {
+    const ring = Array.from({ length: 15 }, (_, i) => (i * 2 * Math.PI) / 15 + 0.2 * (i % 3))
+    return (
+      <>
+        <path
+          d="M140 24C186 20 204 46 200 68C197 96 168 106 138 105C104 104 80 92 79 64C78 38 104 26 140 24Z"
+          stroke={red}
+          strokeWidth="2"
+          fill={red}
+          fillOpacity=".08"
+        />
+        {ring.map((a, i) => (
+          <circle
+            key={i}
+            cx={140 + (88 + 12 * (i % 2)) * Math.cos(a)}
+            cy={64 + (50 + 5 * (i % 2)) * Math.sin(a)}
+            r="4"
+            fill={emerald}
+          />
+        ))}
+        {[
+          [118, 52],
+          [150, 46],
+          [172, 66],
+          [140, 74],
+          [108, 77],
+          [158, 88],
+          [131, 92],
+        ].map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r="4" fill={blue} />
+        ))}
+      </>
+    )
+  }
   if (id === 'linear-regression') {
     return (
       <>

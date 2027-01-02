@@ -50,6 +50,22 @@
   color: var(--accent);
   font-size: 13px;
 }
+.stage .lesson .tally {
+  margin-top: 6px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.tally span {
+  display: block;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) calc(100% * var(--right)),
+    var(--line) calc(100% * var(--right))
+  );
+}
 .practice .btn {
   margin-top: 8px;
   font-size: 15px;

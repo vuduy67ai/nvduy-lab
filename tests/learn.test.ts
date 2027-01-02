@@ -52,7 +52,7 @@ function examples() {
 describe('Bài học và câu hỏi theo mô phỏng', () => {
   it('đủ nội dung và mỗi bước chưa kết thúc có một đáp án duy nhất', () => {
     const list = examples()
-    expect(list).toHaveLength(18)
+    expect(list).toHaveLength(19)
     for (const input of list) {
       const lesson = lessons[input.id]
       expect(Object.values(lesson).every((s) => s.length > 4)).toBe(true)
@@ -104,6 +104,31 @@ describe('Dữ liệu chia sẻ', () => {
       expect(jobs(next)).toEqual(jobs(c))
       expect(readHash(hashOf(parsed), '/so-sanh')).toEqual(parsed)
     }
+  })
+  it('mở được liên kết cũ chưa có số nơ-ron và tập kiểm tra', () => {
+    const v = capture(initial('binary', shared), 0, 1)
+    const { hidden, holdout, ...old } = v.settings!
+    expect([hidden, holdout]).toEqual([4, false])
+    expect(parse(JSON.stringify({ ...v, settings: old }))).toEqual(v)
+  })
+  it('giữ kiểu mẫu, tập kiểm tra và thứ tự cột khi so sánh ba mô hình', () => {
+    let c = initial('binary', shared, 'neural-network')
+    expect(c.picks).toEqual(['logistic-regression', 'neural-network'])
+    expect(c.data.shape).toBe('ring')
+    expect(c.settings).toMatchObject({ holdout: true, hidden: 4, steps: 100, k: 5 })
+    c = { ...c, ...extra(c) }
+    const v = parse(JSON.stringify(capture(c, 3, 1)))
+    expect(v.picks).toEqual(c.picks)
+    expect(v.data).toEqual(c.data)
+    expect(v.settings).toEqual(c.settings)
+    for (const bad of [
+      { ...v, settings: { ...c.settings, hidden: 5 } },
+      { ...v, settings: { ...c.settings, holdout: 'x' } },
+      { ...v, data: { ...c.data, shape: 'toString' } },
+      { ...v, picks: ['knn'] },
+      { ...v, data: { ...c.data, points: c.data.points.slice(0, 6) } },
+    ])
+      expect(() => parse(JSON.stringify(bad))).toThrow()
   })
   it('giữ nguyên dữ liệu lớn nhất xuất ra và dãy sinh từ seed', () => {
     const c = initial('cluster', shared)

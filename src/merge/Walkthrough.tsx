@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fmt, labPath, mergeWalk } from './model'
 import { Icon, Tool } from '../ui/Controls'
+import { reveal } from '../motion'
 
 const left = [2, 5, 8],
   right = [1, 5, 7]
@@ -24,7 +25,7 @@ export function Walkthrough() {
   return (
     <section className="walk wrap" aria-labelledby="walk-title">
       <div>
-        <h2 className="title" id="walk-title">
+        <h2 className="title ruled" ref={reveal} id="walk-title">
           Bên trong một lượt trộn
         </h2>
         <p className="lead">

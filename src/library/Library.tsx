@@ -5,6 +5,7 @@ import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 import { Icon } from '../ui/Controls'
 import { filterLibrary, levels, libraryPath, topics } from './catalog'
 import { Sketch } from './Sketch'
+import { clearProgress, total, useProgress } from '../learn/progress'
 
 export default function Library() {
   const [urlParams, writeParams] = useSearchParams()
@@ -23,6 +24,8 @@ export default function Library() {
   const level = Object.hasOwn(levels, params.get('level') ?? '') ? params.get('level')! : ''
   const saved = useFavorites()
   const only = params.get('saved') === '1'
+  const progress = useProgress()
+  const [right, count] = total(progress)
   const results = filterLibrary(q, topic, level).filter((x) => !only || saved.includes(x.id))
   function update(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -34,7 +37,7 @@ export default function Library() {
     <div className="wrap library">
       <div className="library-heading">
         <div className="library-title">
-          <h1>Thư viện thuật toán</h1>
+          <h1 className="ruled">Thư viện thuật toán</h1>
           <div className="library-actions flex">
             <Link
               to={'/so-sanh' + (topic ? '?topic=' + topic : '')}
@@ -123,6 +126,14 @@ export default function Library() {
         )}
       </div>
       <TemporaryNote />
+      {count > 0 && (
+        <p className="library-progress flex">
+          Tự kiểm tra: đúng {right}/{count} câu ở {Object.keys(progress).length} thuật toán.
+          <button className="btn" type="button" onClick={clearProgress}>
+            Xóa kết quả
+          </button>
+        </p>
+      )}
       {results.length > 0 ? (
         <div className="results">
           <div className="listing labels mono" aria-hidden="true">
@@ -133,7 +144,7 @@ export default function Library() {
           </div>
           <ul>
             {results.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} data-frame>
                 <Link
                   className="listing entry"
                   to={item.path}
@@ -143,7 +154,14 @@ export default function Library() {
                     <Sketch id={item.id} />
                     <div>
                       <h2>{item.name}</h2>
-                      <p>{item.label}</p>
+                      <p>
+                        {item.label}
+                        {progress[item.id] && (
+                          <span className="entry-tally">
+                            Đúng {progress[item.id]![0]}/{progress[item.id]![1]} câu
+                          </span>
+                        )}
+                      </p>
                     </div>
                   </div>
                   <span className="category">{topics[item.topic]}</span>
@@ -171,9 +189,9 @@ export default function Library() {
         <p className="note">
           <strong>Big O</strong> cho biết thời gian chạy tăng như thế nào khi số phần tử <em>n</em>{' '}
           tăng. Trên lưới bốn hướng, <em>V</em> là số ô đi được, <em>E</em> là số cạnh. Mỗi ô có tối
-          đa bốn ô kề. Với học máy, <em>k</em> là số cụm, <em>t</em> là số vòng lặp. KNN ở đây sắp
-          xếp các khoảng cách trước khi chọn láng giềng. Bảng dùng trường hợp xấu nhất và giả sử đầu
-          vào của Binary Search đã được sắp xếp.
+          đa bốn ô kề. Với học máy, <em>k</em> là số cụm, <em>t</em> là số vòng lặp, <em>h</em> là
+          số nơ-ron ẩn. KNN ở đây sắp xếp các khoảng cách trước khi chọn láng giềng. Bảng dùng
+          trường hợp xấu nhất và giả sử đầu vào của Binary Search đã được sắp xếp.
         </p>
       )}
     </div>

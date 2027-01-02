@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Action } from '../ui/Controls'
 import { lookup, type AlgorithmId } from '../library/catalog'
-import { round } from '../ml/model'
+import { evaluate, round, trainingPoints } from '../ml/model'
 import { indexAt, report, span, title, type Group, type Lane, type Job } from './study'
 
 type Cost = [string, string, string]
@@ -91,6 +91,11 @@ const cases: Record<AlgorithmId, Cost> = {
     byData,
     'Ở gần cực tiểu, mô phỏng có thể dừng ngay sau một lần cập nhật. Tốc độ học nhỏ có thể cần hết số vòng cho phép.',
   ],
+  'neural-network': [
+    'O(n·h)',
+    byData,
+    'Mỗi vòng tính xuôi rồi tính ngược qua mọi nơ-ron cho từng điểm. Thêm nơ-ron thì ranh giới linh hoạt hơn nhưng mỗi vòng chậm hơn.',
+  ],
 }
 function cost(job: Job): [string, string, string, string] {
   if (job.kind === 'model' && job.id === 'k-means' && job.s.median)
@@ -110,7 +115,7 @@ const definitions: Record<Group, string> = {
   graph:
     'V là tổng số ô, E là số cạnh đi được. Cả bốn cách đều khởi tạo mảng cho V ô. Độ phức tạp trung bình phụ thuộc cách bố trí tường, chi phí và hai đầu.',
   binary:
-    'n là số điểm, t là số vòng học. KNN xét một truy vấn. Hồi quy logistic gồm cả quá trình học và dự đoán.',
+    'n là số điểm đã học, t là số vòng, h là số nơ-ron ẩn. KNN xét một truy vấn. Hồi quy logistic và mạng nơ-ron gồm cả quá trình học lẫn dự đoán.',
   cluster: 'n là số điểm, k là số cụm, t là số vòng. Hai cách cùng khởi tạo từ k điểm đầu.',
   line: 'n là số điểm, t là số vòng. Các đường hồi quy dùng chung giới hạn số vòng.',
   curve: 't là số vòng tối đa. Mỗi bước tính đạo hàm bậc nhất của cùng một hàm bậc hai.',
@@ -124,6 +129,7 @@ type Metric =
   | 'Chi phí'
   | 'Thời gian'
   | 'Lượt xét điểm'
+  | 'Tỉ lệ đúng'
   | 'Bước mô phỏng'
   | 'Vòng'
   | 'MSE'
@@ -144,7 +150,7 @@ function options(g: Group): Metric[] {
     case 'curve':
       return ['J(w)', 'Vòng']
     case 'binary':
-      return ['Lượt xét điểm', 'Bước mô phỏng']
+      return ['Lượt xét điểm', 'Tỉ lệ đúng', 'Bước mô phỏng']
   }
 }
 function value(l: Lane, step: number, key: Metric, time: number | null): number | null {
@@ -159,13 +165,15 @@ function value(l: Lane, step: number, key: Metric, time: number | null): number 
     const f = l.frames[i]
     return key === 'So sánh' ? f.comparisons : key === 'Đổi chỗ' ? f.swaps : f.writes
   }
-  const f = l.frames[i]
+  const f = l.frames[i],
+    { data, s } = l.job
+  const learned = trainingPoints(data.points, s).length
+  if (key === 'Tỉ lệ đúng') {
+    const test = evaluate(f, data, s, s.holdout ? 'test' : 'train')
+    return test.total ? 100 * test.accuracy : null
+  }
   if (key === 'Lượt xét điểm')
-    return f.kind === 'neighbors'
-      ? i === 0
-        ? 0
-        : l.job.data.points.length
-      : f.iteration * l.job.data.points.length
+    return f.kind === 'neighbors' ? (i === 0 ? 0 : learned) : f.iteration * learned
   if (key === 'Khoảng cách') return f.iteration * l.job.s.k * l.job.data.points.length
   return key === 'Vòng' || f.kind === 'neighbors' ? f.iteration : f.loss
 }
@@ -174,8 +182,12 @@ function outcome(lanes: Lane[], g: Group, step: number, metric: Metric, values: 
     return 'Mỗi cột biểu diễn thời gian tính trọn một lần trên thiết bị này. Chênh lệch rất nhỏ có thể do độ phân giải đồng hồ hoặc tải của máy.'
   const pointsNote =
     metric === 'Lượt xét điểm'
-      ? 'KNN xét mỗi điểm một lần để tìm láng giềng. Hồi quy logistic xét toàn bộ điểm mỗi lần cập nhật trọng số. '
+      ? 'KNN xét mỗi điểm một lần để tìm láng giềng. Mô hình học bằng gradient xét toàn bộ điểm mỗi lần cập nhật trọng số. '
       : ''
+  if (metric === 'Tỉ lệ đúng')
+    return lanes[0].kind === 'model' && lanes[0].job.s.holdout
+      ? 'Phần trăm đoán đúng trên các điểm chưa học. Mọi mô hình được chấm bằng cùng những điểm này, nên đây là cách so sánh công bằng nhất.'
+      : 'Phần trăm đoán đúng trên chính các điểm đã học. Chọn “Giữ lại điểm kiểm tra” ở phía trên để chấm bằng điểm mới.'
   if (pointsNote && step < span(lanes)) return pointsNote
   if (step < span(lanes))
     return metric === 'Khoảng cách'
@@ -187,9 +199,9 @@ function outcome(lanes: Lane[], g: Group, step: number, metric: Metric, values: 
     const votes = lanes.map((l) => report(l, step).stats[2][1])
     return (
       pointsNote +
-      (votes[0] === votes[1]
-        ? 'Hai mô hình cùng chọn lớp ' + votes[0] + '.'
-        : 'KNN chọn lớp ' + votes[0] + ', hồi quy logistic chọn lớp ' + votes[1] + '.') +
+      (new Set(votes).size === 1
+        ? (votes.length === 2 ? 'Hai' : 'Cả ba') + ' mô hình cùng chọn lớp ' + votes[0] + '.'
+        : lanes.map((l, i) => title(l.job) + ' chọn lớp ' + votes[i]).join(', ') + '.') +
       ' Tỉ lệ phiếu của láng giềng và xác suất của mô hình có ý nghĩa khác nhau.'
     )
   }
@@ -252,7 +264,13 @@ export function Results({ lanes, index, group, times, seconds, remeasure }: Prop
           >
             {opts.map((k) => (
               <option key={k} value={k}>
-                {k === 'Thời gian' ? 'Thời gian (µs)' : k === 'Khoảng cách' ? 'Cặp điểm và tâm' : k}
+                {k === 'Thời gian'
+                  ? 'Thời gian (µs)'
+                  : k === 'Khoảng cách'
+                    ? 'Cặp điểm và tâm'
+                    : k === 'Tỉ lệ đúng'
+                      ? 'Tỉ lệ đúng (%)'
+                      : k}
               </option>
             ))}
           </select>

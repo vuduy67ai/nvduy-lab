@@ -158,6 +158,16 @@ const catalog = {
     description: 'Đi theo chiều giảm của hàm mất mát và thử các tốc độ học khác nhau.',
     keywords: 'toi uu dao ham hoi tu cuc tieu do doc ha doc learning rate',
   },
+  'neural-network': {
+    name: 'Neural Network',
+    label: 'Mạng nơ-ron',
+    topic: 'ml',
+    level: 'advanced',
+    worst: 'O(n·h·t)',
+    description: 'Ghép vài đường thẳng thành một ranh giới cong để tách hai lớp.',
+    keywords:
+      'mang no ron nhan tao than kinh mlp perceptron backpropagation lan truyen nguoc lop an tanh deep learning hoc sau phan loai',
+  },
 } as const satisfies Record<string, Entry>
 export type AlgorithmId = keyof typeof catalog
 export const graphIds = ['bfs', 'dfs', 'dijkstra', 'a-star'] as const
@@ -168,6 +178,7 @@ export const mlIds = [
   'linear-regression',
   'logistic-regression',
   'gradient-descent',
+  'neural-network',
 ] as const
 export type MLId = (typeof mlIds)[number]
 export type ArrayId = Exclude<AlgorithmId, GraphId | MLId>
@@ -183,7 +194,7 @@ export function lookup(id: AlgorithmId): Algorithm {
 export const algorithms = (Object.keys(catalog) as AlgorithmId[]).map(lookup)
 export const collections = {
   'Nổi bật': [lookup('bubble-sort'), lookup('a-star'), lookup('k-means')],
-  'Mới thêm': [lookup('knn'), lookup('linear-regression'), lookup('gradient-descent')],
+  'Mới thêm': [lookup('neural-network'), lookup('knn'), lookup('gradient-descent')],
 }
 export function normalize(text: string) {
   return text

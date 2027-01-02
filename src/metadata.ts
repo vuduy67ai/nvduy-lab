@@ -10,7 +10,7 @@ export const pages = new Map<string, Metadata>([
     {
       title: 'Phòng thí nghiệm thuật toán',
       description:
-        'Khám phá 16 thuật toán sắp xếp, tìm kiếm, đồ thị và học máy. Thay đổi dữ liệu, xem mã nguồn và tua lại từng bước mô phỏng.',
+        'Khám phá 17 thuật toán sắp xếp, tìm kiếm, đồ thị và học máy. Thay đổi dữ liệu, xem mã nguồn và tua lại từng bước mô phỏng.',
     },
   ],
   [

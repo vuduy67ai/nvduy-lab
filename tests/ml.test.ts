@@ -5,14 +5,24 @@ import {
   dataset,
   defaults,
   descent,
+  evaluate,
   fit,
+  hiddenSizes,
+  isTest,
+  largestK,
   neighbors,
+  netScore,
+  network,
   score,
   sigmoid,
   sourceFor,
+  startData,
   train,
+  trainingPoints,
   type Sample,
+  type Settings,
 } from '../src/ml/model'
+import { chord, margin, sampleGrid, trace } from '../src/ml/Region'
 
 const dot = (x: number, y = 0, label: 0 | 1 = 0): Sample => ({ x, y, label })
 describe('Dữ liệu học máy', () => {
@@ -25,7 +35,7 @@ describe('Dữ liệu học máy', () => {
     }
     expect(dataset('binary').points.filter((p) => p.label)).toHaveLength(22)
   })
-  it('cả năm thí nghiệm có bước đầu, kết thúc và có thể tua lại', () => {
+  it('mọi thí nghiệm có bước đầu, kết thúc và có thể tua lại', () => {
     for (const id of mlIds) {
       const data = dataset(sourceFor[id])
       const orig = structuredClone(data)
@@ -148,5 +158,148 @@ describe('Gradient Descent', () => {
       phase: 'limit',
       iteration: 10,
     })
+  })
+})
+describe('Mạng nơ-ron', () => {
+  const s = defaults('neural-network')
+  const ring = startData('neural-network')
+  const fitted = (fields: Partial<Settings>, data = ring) => {
+    const settings = { ...s, ...fields }
+    const last = train('neural-network', data, settings).at(-1)!
+    return {
+      last,
+      learned: evaluate(last, data, settings, 'train'),
+      test: evaluate(last, data, settings, 'test'),
+    }
+  }
+  it('mẫu vòng tròn và chéo góc cân bằng hai lớp, kể cả khi chia tập kiểm tra', () => {
+    for (const shape of ['ring', 'xor'] as const)
+      for (let seed = 0; seed < 30; seed++) {
+        const { points } = dataset('binary', seed, 3, shape)
+        expect(points).toHaveLength(78)
+        expect(points.every((p) => Math.abs(p.x) < 5 && Math.abs(p.y) < 2.5)).toBe(true)
+        const learned = trainingPoints(points, s)
+        expect(learned).toHaveLength(52)
+        expect(learned.filter((p) => p.label)).toHaveLength(26)
+      }
+    expect(dataset('binary', 42, 3, 'blobs')).toEqual(dataset('binary'))
+  })
+  it('gradient lan truyền ngược khớp đạo hàm tính bằng sai phân', () => {
+    const points = trainingPoints(ring.points, s)
+    const rate = 1e-3
+    const [first, second] = network(points, { hidden: 3, rate, steps: 1 })
+    const loss = (w: number[]) =>
+      points.reduce((sum, p) => {
+        const z = netScore(w, p)
+        return sum + Math.log1p(Math.exp(p.label ? -z : z))
+      }, 0) / points.length
+    expect(loss(first.weights)).toBeCloseTo(first.loss, 12)
+    first.weights.forEach((v, i) => {
+      const nudge = (d: number) => first.weights.map((x, j) => (i === j ? v + d : x))
+      const slope = (loss(nudge(1e-5)) - loss(nudge(-1e-5))) / 2e-5
+      expect((v - second.weights[i]) / rate).toBeCloseTo(slope, 6)
+    })
+  })
+  it('thêm nơ-ron mới bao được vòng tròn, đúng như ví dụ trong bài học', () => {
+    const one = fitted({ hidden: 1 }),
+      four = fitted({ hidden: 4 })
+    expect(one.test.accuracy).toBeCloseTo(0.615, 3)
+    expect(four.learned).toMatchObject({ total: 52, accuracy: 1 })
+    expect(four.test).toEqual({
+      total: 26,
+      accuracy: 1,
+      matrix: [
+        [13, 0],
+        [0, 13],
+      ],
+    })
+  })
+  it('log loss không tăng và trọng số luôn hữu hạn với mọi lựa chọn trên giao diện', () => {
+    for (const shape of ['blobs', 'ring', 'xor'] as const)
+      for (const hidden of hiddenSizes)
+        for (let seed = 0; seed < 5; seed++) {
+          const data = dataset('binary', seed, 3, shape)
+          const frames = network(trainingPoints(data.points, s), { ...s, hidden, steps: 200 })
+          expect(frames.every((f) => f.weights.every(Number.isFinite))).toBe(true)
+          expect(frames.every((f, i) => !i || f.loss <= frames[i - 1].loss + 2e-3)).toBe(true)
+        }
+  })
+})
+describe('Tập kiểm tra', () => {
+  it('điểm giữ lại không ảnh hưởng đến mô hình', () => {
+    for (const id of ['knn', 'logistic-regression', 'neural-network'] as const) {
+      const s = { ...defaults(id), holdout: true }
+      const data = dataset('binary')
+      const moved = {
+        ...data,
+        points: data.points.map((p, i) => (isTest(i, s) ? { ...p, x: -p.x, y: 0 } : p)),
+      }
+      const clean = train(id, data, s)
+      expect(train(id, moved, s)).toEqual(clean)
+      const last = clean.at(-1)!
+      if (last.kind === 'neighbors')
+        expect(last.nearest.every((i) => !isTest(i, s) && data.points[i])).toBeTruthy()
+    }
+  })
+  it('ma trận cộng đủ số điểm, K = 1 luôn đúng trên điểm đã học', () => {
+    const data = dataset('binary')
+    const s = { ...defaults('knn'), k: 1, holdout: true }
+    const f = train('knn', data, s).at(-1)!
+    const learned = evaluate(f, data, s, 'train'),
+      test = evaluate(f, data, s, 'test')
+    expect(learned).toMatchObject({ total: 30, accuracy: 1 })
+    expect(test.matrix.flat().reduce((a, b) => a + b)).toBe(14)
+    expect(evaluate(f, data, { ...s, holdout: false }, 'test').total).toBe(0)
+  })
+  it('chỉ còn hai điểm vẫn chạy được', () => {
+    const data = { ...dataset('binary'), points: [dot(-1), dot(1, 0, 1)] }
+    for (const id of ['knn', 'logistic-regression', 'neural-network'] as const) {
+      const s = { ...defaults(id), holdout: true, k: 1 }
+      const f = train(id, data, s).at(-1)!
+      expect(evaluate(f, data, s, 'test')).toMatchObject({ total: 0, accuracy: 0 })
+    }
+    expect(largestK(data.points, { ...defaults('knn'), holdout: true })).toBe(1)
+  })
+})
+describe('Vùng quyết định', () => {
+  it('phần tô và đường biên bám đúng ranh giới của một mô hình đã biết', () => {
+    const { area, edge } = trace(
+      sampleGrid((p) => p.x - 1.05),
+      0,
+    )
+    const xs = [...edge.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Number(m[1]))
+    expect(xs.length).toBe(60)
+    expect(xs.every((x) => x === 544.5)).toBe(true)
+    expect(area.match(/M555 /g)).toHaveLength(30)
+    expect(
+      trace(
+        sampleGrid(() => 1),
+        0,
+      ),
+    ).toMatchObject({ edge: '' })
+    expect(
+      trace(
+        sampleGrid(() => -1),
+        0,
+      ),
+    ).toEqual({ area: '', edge: '' })
+  })
+  it('số phiếu khớp với KNN, kể cả khi hai điểm cách đều', () => {
+    const points = [...dataset('binary').points, dot(1), dot(1, 0, 1), dot(-1, 0, 1)]
+    for (const k of [1, 5, 15]) {
+      const votes = margin(points, k)
+      for (const q of [dot(0), dot(0.48, 0.26), dot(-3, 1), dot(4, -2)]) {
+        const f = neighbors(points, q, k).at(-1)!
+        expect(votes(q)).toBe(f.b - f.a)
+      }
+    }
+  })
+  it('đường của nơ-ron nằm trọn trong khung, bỏ qua đường ở ngoài', () => {
+    expect(chord(2, 0, -1)).toEqual([
+      { x: 1, y: -2.5 },
+      { x: 1, y: 2.5 },
+    ])
+    expect(chord(0, 1, -1)?.map((p) => p.y)).toEqual([1, 1])
+    expect(chord(0, 1, 9)).toBeNull()
   })
 })

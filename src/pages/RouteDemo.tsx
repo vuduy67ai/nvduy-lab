@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { exampleBoard } from '../graph/board'
 import { route } from '../graph/search'
 import { Icon } from '../ui/Controls'
+import { reveal } from '../motion'
 
 const board = exampleBoard()
 const examples = (['bfs', 'dijkstra'] as const).map((id) => {
@@ -28,7 +29,7 @@ export function RouteDemo() {
     <section className="section">
       <div className="wrap route-demo">
         <div>
-          <h2 className="title">
+          <h2 className="title ruled" ref={reveal}>
             Đường ngắn hơn
             <br /> có rẻ hơn?
           </h2>
@@ -49,7 +50,7 @@ export function RouteDemo() {
             So sánh trên bản đồ này <Icon name="arrow" />
           </Link>
         </div>
-        <div className="route-map">
+        <div className="route-map rise" ref={reveal}>
           <svg
             viewBox="0 0 680 360"
             role="img"

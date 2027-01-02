@@ -1,27 +1,38 @@
+/* Màu theo nvduy.42web.io, để các trang của mình trông như một bộ. */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0b0e0f;
-  --ink: #f2f5f3;
-  --secondary: #adb8b6;
-  --line: #2b3334;
+  --paper: #0a0a0a;
+  --raised: #101010;
+  --lift: #202020;
+  --ink: #f4f4f4;
+  --secondary: #b6b6b2;
+  --line: #2b2b2b;
   --accent: #34d399;
-  --guide: #ff6574;
+  --fill: #34d399;
+  --on-fill: #0a0a0a;
+  --guide: #ff5470;
+  --rule: rgb(255 59 92 / 62%);
   --data: #86c5ff;
   --focus: #f9cb78;
   --pad: clamp(20px, 5vw, 104px);
-  --radius: 6px;
+  --radius: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --body: Geist, Arial, sans-serif;
   --mono: 'Geist Mono', monospace;
 }
 [data-theme='light'] {
   color-scheme: light;
-  --paper: #f8faf8;
-  --ink: #101918;
-  --secondary: #4d5f5b;
-  --line: #cfdad6;
-  --accent: #007453;
-  --guide: #c12d44;
+  --paper: #f4f4f4;
+  --raised: #ffffff;
+  --lift: #e4e4e4;
+  --ink: #0a0a0a;
+  --secondary: #515151;
+  --line: #d3d3d3;
+  --accent: #046c50;
+  --fill: #20c58e;
+  --guide: #c4203f;
+  --rule: rgb(224 36 72 / 62%);
   --data: #265fad;
-  --focus: #915000;
+  --focus: #8a4d00;
 }

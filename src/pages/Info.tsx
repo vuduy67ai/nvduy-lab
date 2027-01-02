@@ -103,7 +103,7 @@ function Contents() {
 export function Guide() {
   return (
     <article className="wrap reading guide">
-      <h1 className="title">Hướng dẫn thực nghiệm</h1>
+      <h1 className="title ruled">Hướng dẫn thực nghiệm</h1>
       <p className="lead">
         Chọn một thuật toán trong thư viện, nhập dãy số, vẽ bản đồ hoặc đặt các điểm dữ liệu rồi
         dùng nút tiến từng bước để kiểm tra dự đoán. Bạn cũng có thể chạy tự động và điều chỉnh tốc
@@ -127,6 +127,10 @@ export function Guide() {
               <p>
                 Nhấn biểu tượng đánh dấu cạnh mỗi thuật toán để lưu trên thiết bị. Trong thư viện,
                 chọn <strong>Đã lưu</strong> để lọc danh sách.
+              </p>
+              <p>
+                Số câu đúng của từng thuật toán được lưu trên thiết bị này. Thư viện hiện tổng kết
+                và có nút <strong>Xóa kết quả</strong>.
               </p>
               <a
                 className="text-link"
@@ -349,6 +353,18 @@ export function Guide() {
                 suất dự đoán. Số dự đoán đúng được tính trên chính tập huấn luyện.
               </p>
               <p>
+                <strong>Mạng nơ-ron</strong> mở đầu bằng mẫu Vòng tròn, nơi một đường thẳng không
+                tách nổi hai lớp. Đặt <strong>Số nơ-ron ẩn</strong> bằng 1 rồi chạy, sau đó tăng lên
+                4 để thấy ranh giới uốn thành vòng kín. Mỗi đường nét đứt có số là một nơ-ron, khớp
+                với nút cùng số trong sơ đồ <strong>Bên trong mạng</strong>.
+              </p>
+              <p>
+                Với ba thuật toán phân lớp, bạn có thể <strong>giữ lại 1/3 số điểm</strong> để kiểm
+                tra. Các điểm này chỉ có viền và không tham gia học.{' '}
+                <strong>Ma trận nhầm lẫn</strong> đếm số lần đoán đúng và sai của từng lớp. Nếu mô
+                hình đúng nhiều trên điểm đã học nhưng kém trên điểm mới, có thể nó chỉ học thuộc.
+              </p>
+              <p>
                 Trong <strong>Gradient Descent</strong>, giữ độ cong bằng 1 và chọn điểm đầu ở w =
                 −2. So sánh tốc độ học 0,15 với 1 để thấy sự khác biệt giữa hội tụ và dao động.{' '}
                 <strong>Tốc độ học</strong> quyết định độ lớn mỗi bước cập nhật, còn{' '}
@@ -424,7 +440,7 @@ export function Guide() {
 export function About({ light }: { light: boolean }) {
   return (
     <article className="wrap reading">
-      <h1 className="title">Về NVDUY LAB</h1>
+      <h1 className="title ruled">Về NVDUY LAB</h1>
       <p className="lead">
         Mình là Nguyễn Vũ Duy. Mình tạo phòng thí nghiệm này để bạn có thể thay đổi dữ liệu, dự đoán
         kết quả rồi kiểm tra từng bước của thuật toán.
@@ -466,9 +482,10 @@ export function About({ light }: { light: boolean }) {
       <section className="row">
         <h2>Dữ liệu của bạn</h2>
         <p>
-          Mô phỏng chạy trên thiết bị của bạn. Trình duyệt có thể lưu giao diện sáng tối và danh
-          sách yêu thích. Dữ liệu thử chỉ ở trong phiên hiện tại, trừ khi bạn xuất tệp hoặc tạo liên
-          kết. Liên kết mang dữ liệu sau dấu # và có thể xuất hiện trong lịch sử trình duyệt.
+          Mô phỏng chạy trên thiết bị của bạn. Trình duyệt có thể lưu giao diện sáng tối, danh sách
+          yêu thích và kết quả tự kiểm tra. Bạn có thể xóa kết quả tự kiểm tra trong Thư viện. Dữ
+          liệu thử chỉ ở trong phiên hiện tại, trừ khi bạn xuất tệp hoặc tạo liên kết. Liên kết mang
+          dữ liệu sau dấu # và có thể xuất hiện trong lịch sử trình duyệt.
         </p>
       </section>
     </article>
@@ -493,7 +510,7 @@ export function NotFound() {
           <circle cx="400" cy="120" r="7" stroke="var(--guide)" strokeWidth="3" fill="none" />
         </svg>
       </div>
-      <h1 className="title">Không tìm thấy trang</h1>
+      <h1 className="title ruled">Không tìm thấy trang</h1>
       <p className="lead">
         Đường dẫn này không dẫn tới thí nghiệm nào. Hãy kiểm tra lại địa chỉ hoặc tìm thuật toán
         trong thư viện.

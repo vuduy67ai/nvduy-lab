@@ -4,6 +4,7 @@ import type { Playback } from '../simulation/usePlayback'
 import { Action, Icon } from '../ui/Controls'
 import { predict } from './quiz'
 import { lessons } from './lessons'
+import { record, useProgress } from './progress'
 import './lesson.css'
 
 type Props = { input: Input; player: Playback }
@@ -14,6 +15,7 @@ function Exercise({ input, player }: Props) {
   const picked = last?.frames === frames && last.at === index ? last.value : undefined
   const q = predict(input, index)
   const correct = picked === q?.answer
+  const tally = useProgress()[input.id]
   return (
     <section className="practice">
       <div className="flex between">
@@ -22,6 +24,15 @@ function Exercise({ input, player }: Props) {
           {input.type === 'passes' ? 'Lượt' : 'Bước'} {index}
         </code>
       </div>
+      {tally && (
+        <p className="tally">
+          Bạn đã trả lời đúng {tally[0]}/{tally[1]} câu.
+          <span
+            aria-hidden="true"
+            style={{ '--right': tally[0] / tally[1] } as React.CSSProperties}
+          />
+        </p>
+      )}
       {running ? (
         <Action icon="pause" onClick={controls.pause}>
           Dừng để dự đoán
@@ -41,7 +52,10 @@ function Exercise({ input, player }: Props) {
               <button
                 type="button"
                 key={x}
-                onClick={() => answer({ value: x, at: index, frames })}
+                onClick={() => {
+                  answer({ value: x, at: index, frames })
+                  record(input.id, frames, index, x === q.answer)
+                }}
                 aria-pressed={x === picked}
                 data-tone={
                   picked === undefined ? '' : x === q.answer ? 'yes' : x === picked ? 'no' : ''

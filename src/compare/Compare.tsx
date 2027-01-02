@@ -11,7 +11,7 @@ import { speeds } from '../simulation/player'
 import { ArrayPlot, Timeline } from '../arrays/Chart'
 import { Grid } from '../graph/Grid'
 import { Plot } from '../ml/Plot'
-import { round } from '../ml/model'
+import { largestK, round } from '../ml/model'
 import { Action, Tool, Icon } from '../ui/Controls'
 import { Setup, startTools, type Update, type Tools } from './Setup'
 import { Results } from './Results'
@@ -47,7 +47,7 @@ const hints: Record<Group, string> = {
   graph:
     'Vẽ trên một bản đồ để cập nhật tất cả. Kéo hai đầu để đổi vị trí. Chi phí tính khi đi vào ô.',
   binary:
-    'Kéo dấu hỏi để thử một vị trí khác. KNN đếm phiếu, hồi quy logistic ước tính xác suất thuộc lớp B.',
+    'Kéo dấu hỏi để thử một vị trí khác. KNN đếm phiếu, hồi quy logistic và mạng nơ-ron ước tính xác suất thuộc lớp B.',
   cluster:
     'Kéo một điểm ra xa để xem tâm cụm thay đổi. Hai mô hình khởi tạo cùng tâm và dùng hai thước đo khác nhau.',
   curve:
@@ -93,7 +93,7 @@ const Picture = memo(function Picture({
       settings={lane.job.s}
       index={index}
       tool={tools.tool}
-      guide
+      guide={lane.job.id !== 'neural-network'}
       pause={pause}
       apply={(data) => update({ data })}
       message={message}
@@ -253,9 +253,18 @@ export default function Compare({ shared }: { shared: Shared }) {
   }, [controls])
   const update = useCallback(
     (patch: Partial<Config>) => {
-      if (group === 'binary' && patch.data && patch.data.points.length < c.settings.k) {
-        message('Hãy giảm K hoặc thêm điểm trước khi xóa.')
-        return
+      if (group === 'binary') {
+        const settings = patch.settings ?? c.settings
+        const k = largestK((patch.data ?? c.data).points, settings)
+        if (k < settings.k) {
+          // Chỉ chặn khi đang xóa điểm trên biểu đồ có KNN, các trường hợp khác tự hạ K.
+          const removing = patch.data && patch.data.points.length === c.data.points.length - 1
+          if (removing && c.picks.includes('knn')) {
+            message('Hãy giảm K hoặc thêm điểm trước khi xóa.')
+            return
+          }
+          patch = { ...patch, settings: { ...settings, k } }
+        }
       }
       if (group === 'binary' && patch.data?.points === c.data.points)
         keepStep.current = controls.snapshot().time
@@ -263,7 +272,7 @@ export default function Compare({ shared }: { shared: Shared }) {
       message('')
       save((old) => ({ ...old, [group]: { ...old[group]!, ...patch } }))
     },
-    [group, controls, c.settings.k, c.data.points],
+    [group, controls, c.settings, c.data, c.picks],
   )
   const showResults = () => {
     controls.seek(controls.last)
@@ -323,7 +332,7 @@ export default function Compare({ shared }: { shared: Shared }) {
       </div>
       {!expanded && (
         <div className="cmp-heading flex between">
-          <h1>So sánh thuật toán</h1>
+          <h1 className="ruled">So sánh thuật toán</h1>
           <div role="group" aria-label="Lĩnh vực so sánh" className="filters flex">
             {(Object.keys(topics) as (keyof typeof topics)[]).map((k) => (
               <button

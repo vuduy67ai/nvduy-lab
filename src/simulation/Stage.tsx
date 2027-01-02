@@ -104,7 +104,8 @@ export function Simulation({
   explanation,
   sidebar,
   extra,
-}: Common & { player: Playback; sidebar: ReactNode; extra?: ReactNode }) {
+  below,
+}: Common & { player: Playback; sidebar: ReactNode; extra?: ReactNode; below?: ReactNode }) {
   useRestore(player)
   const [tab, selectTab] = useState<keyof typeof tabs>('overview')
   const [language, selectLanguage] = useState<Language>('pseudo')
@@ -258,6 +259,7 @@ export function Simulation({
             </Suspense>
           )}
         </aside>
+        {below && !expanded && tab === 'overview' && <div className="below">{below}</div>}
       </div>
     </div>
   )

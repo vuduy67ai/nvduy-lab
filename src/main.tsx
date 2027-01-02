@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -24,6 +25,8 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { Icon, Tool } from './ui/Controls'
+import { Footer } from './ui/Footer'
+import { crossfade, frameOnHover } from './motion'
 const Experiment = lazy(() => import('./merge/Experiment'))
 import { example, labPath } from './merge/model'
 const Home = lazy(() => import('./pages/Home'))
@@ -34,6 +37,7 @@ import './palette.css'
 import './style.css'
 import './library/library.css'
 import './refine.css'
+import './brand.css'
 
 import type { DataSet } from './simulation/dataset'
 import type { AlgorithmId } from './library/catalog'
@@ -176,6 +180,7 @@ function App() {
       }
     }
   }
+  useEffect(frameOnHover, [])
   const main = useRef<HTMLElement>(null)
   const previous = useRef(location)
   useLayoutEffect(() => {
@@ -188,11 +193,13 @@ function App() {
   }, [location])
   function switchTheme() {
     const next = light ? 'dark' : 'light'
-    document.documentElement.dataset.theme = next
-    document
-      .querySelector('meta[name=theme-color]')
-      ?.setAttribute('content', light ? '#0B0E0F' : '#F8FAF8')
-    setLight(!light)
+    crossfade(() => {
+      document.documentElement.dataset.theme = next
+      document
+        .querySelector('meta[name=theme-color]')
+        ?.setAttribute('content', light ? '#0A0A0A' : '#F4F4F4')
+      flushSync(() => setLight(!light))
+    })
     try {
       localStorage.setItem('nvduy-lab.theme', next)
     } catch {
@@ -298,24 +305,7 @@ function App() {
           </Launch.Provider>
         </RouteBoundary>
       </main>
-      <footer>
-        <div className="wrap flex between">
-          <Logo light={light} />
-          <small>Nguyễn Vũ Duy · Phòng thí nghiệm thuật toán</small>
-          <button
-            type="button"
-            className="to-top flex"
-            onClick={() => {
-              window.scrollTo({ top: 0 })
-              document
-                .querySelector<HTMLAnchorElement>('header .brand')
-                ?.focus({ preventScroll: true })
-            }}
-          >
-            Lên đầu trang <Icon name="up" />
-          </button>
-        </div>
-      </footer>
+      <Footer />
     </>
   )
 }

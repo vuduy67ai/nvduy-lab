@@ -81,7 +81,12 @@ export function ArrayPlot({ frame, merge = false }: { frame: Frame; merge?: bool
   const output = frame.output
   return (
     <>
-      <div className="plot" data-merge={merge} data-dense={n > 10}>
+      <div
+        className="plot"
+        data-merge={merge}
+        data-dense={n > 10}
+        data-settled={kind === 'done' || undefined}
+      >
         <div className="columns" aria-hidden="true">
           {cells.map(({ id, i, value, labels, color }) => (
             <div
@@ -89,7 +94,13 @@ export function ArrayPlot({ frame, merge = false }: { frame: Frame; merge?: bool
               className="column"
               data-tone={color}
               data-held={i === frame.hole}
-              style={{ width: 100 / n + '%', transform: 'translateX(' + i * 100 + '%)' }}
+              style={
+                {
+                  width: 100 / n + '%',
+                  transform: 'translateX(' + i * 100 + '%)',
+                  '--i': i,
+                } as React.CSSProperties
+              }
             >
               <div className="stick" style={{ height: 6 + (value * 91) / max + '%' }}>
                 {labels.length > 0 && (

@@ -69,10 +69,6 @@
   max-width: 460px;
   transition: transform 0.44s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.preview:hover .diagram,
-.preview:focus-visible .diagram {
-  border-color: var(--accent);
-}
 .preview:hover .diagram svg,
 .preview:focus-visible .diagram svg {
   transform: scale(1.055);
@@ -90,6 +86,28 @@
   margin-block: 12px 8px;
 }
 .preview .glyph,
+.entry-tally {
+  color: var(--accent);
+}
+.entry-tally::before {
+  content: '·';
+  margin-inline: 0.5em;
+  color: var(--secondary);
+}
+.library-progress {
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  color: var(--secondary);
+  font-size: 15px;
+}
+.library-progress .btn {
+  min-height: 40px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+}
 .entry .glyph {
   transform: rotate(-45deg);
   width: 22px;
@@ -97,9 +115,6 @@
   transition:
     color 0.18s,
     transform 0.22s;
-}
-:is(.preview, .entry):is(:focus-visible, :hover) :is(.glyph, h3, h2) {
-  color: var(--accent);
 }
 :is(.preview, .entry):is(:focus-visible, :hover) .glyph {
   transform: translate(3px, -3px) rotate(-45deg);
@@ -259,8 +274,8 @@ main > .section:last-child {
 .entry:hover .sketch {
   transform: scale(1.08);
 }
-.entry:hover {
-  border-color: var(--accent);
+li[data-hovered] .entry {
+  border-color: transparent;
 }
 .entry code {
   font-size: clamp(14px, 1.18vw, 20px);
@@ -333,7 +348,7 @@ main > .section:last-child {
   }
 }
 @media (min-width: 761px) and (max-width: 940px) {
-  nav {
+  header nav {
     gap: 2.3vw;
     font-size: 14px;
   }

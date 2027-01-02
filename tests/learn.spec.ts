@@ -37,7 +37,7 @@ test('lưu theo thiết bị, lọc và bỏ lưu tại thí nghiệm', async ({
   await btn(p, 'Bỏ lưu Quick Sort').click()
   await expect(p.locator('.no-matches')).toContainText('Chưa có thuật toán đã lưu')
   await btn(p, 'Xóa bộ lọc').click()
-  await expect(p.locator('.entry')).toHaveCount(16)
+  await expect(p.locator('.entry')).toHaveCount(17)
 })
 test('câu hỏi, phản hồi và tiến bước sau khi đổi dữ liệu', async ({ page: p }) => {
   await p.goto('searching/binary-search')

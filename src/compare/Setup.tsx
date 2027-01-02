@@ -5,7 +5,15 @@ import { randomSeed } from '../simulation/dataset'
 import { ordered, sample } from '../arrays/steps'
 import { shuffle } from '../merge/model'
 import { maze, exampleBoard, type Brush } from '../graph/board'
-import { round, dataset, type Settings } from '../ml/model'
+import {
+  dataset,
+  hiddenSizes,
+  largestK,
+  round,
+  shapes,
+  type Settings,
+  type Shape,
+} from '../ml/model'
 import type { ToolName } from '../ml/Plot'
 import { tasks, topicFor, rateOptions, extra, type Config, type Group } from './study'
 
@@ -74,7 +82,7 @@ function Seed({ c, update, pause }: Pick<Props, 'c' | 'update' | 'pause'>) {
     set(value)
     if (group === 'graph') update({ board: maze(Number(value)) })
     else if (group !== 'sorting' && group !== 'searching')
-      update({ data: dataset(group, Number(value), c.settings.k) })
+      update({ data: dataset(group, Number(value), c.settings.k, c.data.shape) })
   }
   return (
     <form
@@ -233,12 +241,42 @@ export function Setup({ c, update, pause, tools, setTools, change }: Props) {
           )}
           {group === 'binary' && (
             <>
-              <Choice
-                name="K"
-                n={s.k}
-                options={[1, 3, 5, 7, 9, 11, 13, 15].filter((k) => k <= c.data.points.length)}
-                pick={(k) => adjust({ k })}
-              />
+              <label className="cmp-choice flex">
+                Mẫu
+                <select
+                  aria-label="Kiểu mẫu"
+                  value={c.data.shape ?? 'blobs'}
+                  onChange={(e) =>
+                    update({
+                      data: dataset(group, c.data.seed ?? 42, 3, e.target.value as Shape),
+                    })
+                  }
+                >
+                  {Object.entries(shapes).map(([key, name]) => (
+                    <option key={key} value={key}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {c.picks.includes('knn') && (
+                <Choice
+                  name="K"
+                  n={s.k}
+                  options={[1, 3, 5, 7, 9, 11, 13, 15].filter(
+                    (k) => k <= largestK(c.data.points, s),
+                  )}
+                  pick={(k) => adjust({ k })}
+                />
+              )}
+              {c.picks.includes('neural-network') && (
+                <Choice
+                  name="Nơ-ron ẩn"
+                  n={s.hidden}
+                  options={hiddenSizes}
+                  pick={(hidden) => adjust({ hidden })}
+                />
+              )}
               <Choice
                 name="Tốc độ học"
                 n={s.rate}
@@ -270,6 +308,16 @@ export function Setup({ c, update, pause, tools, setTools, change }: Props) {
               options={[10, 30, 60, 100, 200]}
               pick={(steps) => adjust({ steps })}
             />
+          )}
+          {group === 'binary' && (
+            <label className="cmp-choice ml-check flex">
+              <input
+                type="checkbox"
+                checked={s.holdout}
+                onChange={(e) => adjust({ holdout: e.target.checked })}
+              />
+              Giữ lại điểm kiểm tra
+            </label>
           )}
           {group !== 'curve' && <Seed {...{ c, update, pause }} />}
         </>

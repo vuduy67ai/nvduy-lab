@@ -80,7 +80,7 @@ header,
   border-bottom: 1px solid var(--line);
 }
 .flex,
-nav,
+header nav,
 .actions,
 .control,
 .bar {
@@ -98,17 +98,17 @@ header .wrap {
 .brand img {
   width: 166px;
 }
-nav {
+header nav {
   margin-left: auto;
   gap: clamp(16px, 3.2vw, 60px);
   font-size: 15px;
   font-weight: 520;
 }
-nav a {
+header nav a {
   padding: 10px 0;
   position: relative;
 }
-nav a:after {
+header nav a:after {
   content: '';
   position: absolute;
   inset: auto 0 3px;
@@ -118,8 +118,8 @@ nav a:after {
   transform-origin: left;
   transition: transform 0.25s;
 }
-nav a:hover:after,
-nav a[aria-current]:after {
+header nav a:hover:after,
+header nav a[aria-current]:after {
   transform: scaleX(1);
 }
 .btn {
@@ -202,15 +202,8 @@ h1 {
   gap: clamp(20px, 2.1vw, 38px);
 }
 .run {
-  background: var(--accent);
-  color: var(--paper);
-  border-radius: var(--radius);
   padding: 0 20px;
   min-width: 148px;
-}
-.run:enabled:hover {
-  color: var(--paper);
-  background: color-mix(in srgb, var(--accent) 85%, var(--ink));
 }
 .run svg {
   stroke: none;
@@ -338,14 +331,6 @@ small,
   max-width: 66ch;
   line-height: 1.65;
 }
-footer .wrap {
-  padding-block: 34px;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-footer .brand img {
-  width: 132px;
-}
 footer button {
   font-size: 15px;
 }
@@ -399,9 +384,6 @@ header {
 }
 .hamburger {
   display: none;
-}
-footer {
-  border-top: 1px solid var(--line);
 }
 .to-top {
   gap: 4px;
@@ -861,10 +843,6 @@ kbd {
   .walk .text-link {
     margin-top: 10px;
   }
-  footer small {
-    width: 100%;
-    order: 3;
-  }
 }
 @media (max-width: 760px) {
   .theme {
@@ -877,7 +855,7 @@ kbd {
     display: inline-flex;
     order: 1;
   }
-  nav {
+  header nav {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
@@ -889,7 +867,7 @@ kbd {
     border-block: 1px solid var(--line);
     box-shadow: 0 16px 20px rgb(0 0 0/0.08);
   }
-  nav.open {
+  header nav.open {
     display: flex;
     animation: enter 0.18s ease-out;
   }
@@ -991,13 +969,6 @@ kbd {
   dialog .run {
     min-width: 98px;
     padding: 0 14px;
-  }
-  footer .wrap {
-    gap: 10px;
-    padding-block: 20px;
-  }
-  footer .wrap small {
-    font-size: 11px;
   }
 }
 @media (max-width: 370px) {

@@ -1,5 +1,6 @@
 import {
   useId,
+  useMemo,
   useRef,
   useState,
   useLayoutEffect,
@@ -9,8 +10,11 @@ import {
 import {
   clamp,
   distance2,
+  isTest,
+  logit,
   round,
   score,
+  trainingPoints,
   type Data,
   type Frame,
   type Fit,
@@ -19,6 +23,7 @@ import {
   type XY,
 } from './model'
 import { X, Y, Density, tone } from './Density'
+import { NetRegion, VoteRegion } from './Region'
 
 export type ToolName = 'add' | 'a' | 'b' | 'query' | 'remove' | 'start'
 interface Props {
@@ -170,7 +175,7 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
   const frame = frames[index]
   const { points, query } = draft ?? data
   const curve = frame.kind === 'curve',
-    binary = frame.kind === 'binary' || frame.kind === 'neighbors'
+    binary = ['binary', 'neighbors', 'net'].includes(frame.kind)
   const [focus, select] = useState<XY>({ x: 0, y: 0 })
   useLayoutEffect(() => {
     const el = ref.current!
@@ -218,14 +223,14 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
         message('Cần giữ ít nhất hai điểm cho mô phỏng.')
         return
       }
+      const next = data.points.filter((_, n) => i !== n)
       if (
         (frame.kind === 'neighbors' || frame.kind === 'cluster') &&
-        data.points.length <= settings.k
+        trainingPoints(next, settings).length < settings.k
       ) {
         message('Hãy giảm K hoặc thêm điểm trước khi xóa.')
         return
       }
-      const next = data.points.filter((_, n) => i !== n)
       if (binary && !next.some((pt) => pt.label === data.points[i].label)) {
         message('Cần giữ ít nhất một điểm của mỗi lớp.')
         return
@@ -324,6 +329,7 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
   }
   const u = unit
   const nearest = frame.kind === 'neighbors' ? frame.nearest : []
+  const learned = useMemo(() => trainingPoints(data.points, settings), [data.points, settings])
   const xAxis = curve ? 410 : 225
   const ticks = [-4, -2, 0, 2, 4]
   const max = settings.curvature * (5 + Math.abs(settings.target)) ** 2
@@ -396,6 +402,10 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
             />
           ))}
           {frame.kind === 'binary' && <Boundary fit={frame} />}
+          {frame.kind === 'net' && <NetRegion net={frame} unit={u} lines={guide} />}
+          {frame.kind === 'neighbors' && frame.decision !== null && (
+            <VoteRegion points={learned} k={settings.k} />
+          )}
           {frame.kind === 'line' && (
             <>
               {guide &&
@@ -486,7 +496,13 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
                   ? tone(1)
                   : tone(1 - p.label)
             const wrong =
-              frame.kind === 'binary' && guide && Number(score(frame, p) >= 0) !== p.label
+              (frame.kind === 'net' || (frame.kind === 'binary' && guide)) &&
+              Number(logit(frame, p) >= 0) !== p.label
+            // Điểm để dành kiểm tra chỉ có viền.
+            const held = binary && isTest(i, settings)
+            const paint = held
+              ? { fill: 'var(--paper)', stroke: color, strokeWidth: 2 * u }
+              : { fill: color, stroke: 'var(--paper)', strokeWidth: 1.1 * u }
             const r = (frame.kind === 'cluster' ? 4.4 : 5.6) * u
             return (
               <g
@@ -495,9 +511,12 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
                 transform={'translate(' + X(p.x) + ' ' + Y(p.y) + ')'}
                 data-point={i}
                 data-label={p.label}
+                data-held={held || undefined}
                 color={color}
               >
-                <title>{'Điểm ' + (i + 1) + ' ' + pair(p)}</title>
+                <title>
+                  {'Điểm ' + (i + 1) + ' ' + pair(p) + (held ? ', dùng để kiểm tra' : '')}
+                </title>
                 {(selected || wrong) && (
                   <circle
                     r={r + 4 * u}
@@ -519,12 +538,10 @@ export function Plot({ data, frames, index, settings, tool, guide, apply, pause,
                       -r * 1.22 +
                       ' 0 Z'
                     }
-                    fill={color}
-                    stroke="var(--paper)"
-                    strokeWidth={1.2 * u}
+                    {...paint}
                   />
                 ) : (
-                  <circle r={r} fill={color} stroke="var(--paper)" strokeWidth={1.1 * u} />
+                  <circle r={r} {...paint} />
                 )}
               </g>
             )
