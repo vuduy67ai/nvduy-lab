@@ -1,3 +1,19 @@
+/* Nút So sánh có ở cả Thư viện lẫn mô phỏng, nên đặt ở file luôn được tải. */
+.compare-link {
+  font-weight: 530;
+  font-size: 15px;
+  min-height: 42px;
+  gap: 9px;
+  color: var(--accent);
+  width: fit-content;
+}
+.compare-link svg {
+  width: 18px;
+  height: 18px;
+}
+.compare-link:hover {
+  color: var(--ink);
+}
 .stage-top .compare-link {
   margin-right: clamp(10px, 2vw, 32px);
 }
@@ -39,9 +55,6 @@
   flex-wrap: wrap;
   gap: 0 26px;
   margin-top: 10px;
-}
-.library-actions .compare-link {
-  margin-top: 0;
 }
 .library-summary {
   flex-wrap: wrap;

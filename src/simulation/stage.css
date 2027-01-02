@@ -432,36 +432,15 @@ body:has(.stage.expanded) {
     font-size: 14px;
   }
 }
-.compare-link {
-  font-weight: 530;
-  font-size: 15px;
-  min-height: 42px;
-  gap: 9px;
-  color: var(--accent);
-  width: fit-content;
-}
-.compare-link svg {
-  width: 18px;
-  height: 18px;
-}
-.compare-link:hover {
-  color: var(--ink);
-}
 .stage-top .compare-link {
   margin-left: auto;
   margin-right: clamp(24px, 3vw, 52px);
-}
-.library-title .compare-link {
-  margin-top: 10px;
 }
 @media (max-width: 670px) {
   .stage-top .compare-link {
     font-size: 14px;
     margin-right: 20px;
     gap: 6px;
-  }
-  .library-title .compare-link {
-    margin-top: 5px;
   }
 }
 @media (max-width: 440px) {
