@@ -4,32 +4,37 @@ Phòng thí nghiệm thuật toán tương tác của Nguyễn Vũ Duy. Bạn nh
 
 **Dùng thử:** <https://vuduy67ai.github.io/nvduy-lab/>
 
-## 16 thuật toán
+![Mạng nơ-ron bốn nơ-ron ẩn bao quanh lớp A trong mẫu Vòng tròn](docs/mang-no-ron.png)
+
+## 17 thuật toán
 
 | Chủ đề | Thuật toán |
 |---|---|
 | Sắp xếp | Merge Sort, Bubble Sort, Selection Sort, Insertion Sort, Quick Sort |
 | Tìm kiếm | Linear Search, Binary Search |
 | Đồ thị | BFS, DFS, Dijkstra, A\* |
-| Học máy | K-Means (kèm K-Medians), KNN, hồi quy tuyến tính, hồi quy logistic, Gradient Descent |
+| Học máy | K-Means (kèm K-Medians), KNN, hồi quy tuyến tính, hồi quy logistic, Gradient Descent, mạng nơ-ron |
 
 ## Tính năng
 
 - **Chạy từng bước:** phát tự động, tạm dừng, tua lại và đổi tốc độ.
 - **Dữ liệu tự chọn:** nhập dãy số, vẽ bản đồ có tường và trọng số, hoặc đặt điểm trên biểu đồ. Mã seed như `9-42` giúp tạo lại đúng một dãy số.
 - **Mã nguồn song song:** mã giả, Python, JavaScript và C++17, đánh dấu dòng tương ứng với bước đang xem.
+- **Mạng nơ-ron:** chọn số nơ-ron ẩn và tốc độ học, xem ranh giới uốn dần, đường của từng nơ-ron và trọng số trong mạng.
+- **Đánh giá mô hình:** giữ lại 1/3 số điểm để kiểm tra, xem tỉ lệ đúng và ma trận nhầm lẫn của các mô hình phân lớp.
 - **So sánh:** chạy 2–4 mô phỏng trên cùng dữ liệu, đối chiếu số bước, kết quả và thời gian tính.
-- **Tự kiểm tra:** đoán thao tác tiếp theo rồi xem giải thích.
+- **Tự kiểm tra:** đoán thao tác tiếp theo rồi xem giải thích. Số câu đúng được lưu theo từng thuật toán và có nút xóa.
 - **Chia sẻ:** sao chép liên kết mở lại đúng thí nghiệm, xuất ảnh PNG hoặc file JSON.
 - **Thư viện:** tìm kiếm không cần gõ dấu, lọc theo chủ đề và độ khó, lưu thuật toán yêu thích.
 
-Mọi phép tính chạy trên trình duyệt. Website không gửi dữ liệu bạn nhập lên máy chủ và không cần cơ sở dữ liệu. Giao diện sáng hoặc tối và danh sách đã lưu nằm trong `localStorage` của thiết bị.
+Mọi phép tính chạy trên trình duyệt. Website không gửi dữ liệu bạn nhập lên máy chủ và không cần cơ sở dữ liệu. Giao diện sáng hoặc tối, danh sách đã lưu và kết quả tự kiểm tra nằm trong `localStorage` của thiết bị.
 
 ## Công nghệ
 
 - React 19, React Router 7, TypeScript
 - Vite để phát triển và build
 - Biểu đồ tự vẽ bằng SVG và CSS, không dùng thư viện biểu đồ
+- Chuyển động viết bằng CSS, tự tắt khi thiết bị bật chế độ giảm chuyển động
 - Web Worker để đo thời gian tính, tách khỏi phần vẽ
 - Vitest cho thuật toán, Playwright cho giao diện
 
@@ -85,23 +90,26 @@ Bản này dùng đường dẫn cố định `/nvduy-lab/`, nên giữ nguyên 
 
 ```
 nvduy-lab/
+├── docs/            Ảnh dùng trong README
 ├── public/          Logo, phông chữ và .htaccess
 ├── scripts/         Tạo HTML riêng cho từng trang, sitemap và ảnh xem trước
 ├── src/
 │   ├── arrays/      Sắp xếp và tìm kiếm trên dãy số
 │   ├── merge/       Merge Sort
 │   ├── graph/       Tìm đường trên lưới
-│   ├── ml/          Học máy
+│   ├── ml/          Học máy, mạng nơ-ron và phần chấm điểm mô hình
 │   ├── simulation/  Bộ điều khiển phát, tua và tốc độ
 │   ├── inspect/     Mã nguồn và lịch sử từng bước
 │   ├── compare/     So sánh thuật toán
-│   ├── learn/       Bài học và câu hỏi
+│   ├── learn/       Bài học, câu hỏi và kết quả tự kiểm tra
 │   ├── library/     Danh mục, tìm kiếm, mục đã lưu
 │   ├── share/       Liên kết, JSON và ảnh PNG
 │   ├── pages/       Trang chủ, hướng dẫn, giới thiệu
 │   └── ui/          Thành phần dùng chung
 └── tests/           *.test.ts cho thuật toán, *.spec.ts cho giao diện
 ```
+
+Màu nằm trong `src/palette.css`, khung và chuyển động dùng chung nằm trong `src/brand.css` và `src/motion.ts`.
 
 Để sửa tên, mô tả hoặc độ khó của thuật toán, xem `src/library/catalog.ts`.
 
