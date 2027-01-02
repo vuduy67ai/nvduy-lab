@@ -69,6 +69,7 @@ test('nhập dãy riêng, tốc độ, số lần so sánh và quay lại từ h
   await page.getByRole('slider').press('End')
   await expect(page.locator('.groups')).toHaveText('0 1 7 7 99')
   await page.getByRole('link', { name: 'Cách đọc biểu đồ' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hướng dẫn thực nghiệm')
   await page.goBack()
   await expect(page.locator('figcaption')).toContainText('7, 7, 0, 99, 1')
   await page.getByRole('link', { name: 'Khám phá' }).click()

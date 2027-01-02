@@ -6,8 +6,12 @@ const stats = (p: Page) => p.locator('.metrics dd')
 const plane = (p: Page) => p.locator('.ml-plane')
 const select = (p: Page, label: string, value: string) =>
   p.getByLabel(label, { exact: true }).selectOption(value)
-const changeLab = (p: Page, name: string) =>
-  p.locator('.ml-links').getByRole('link', { name, exact: true }).click()
+// Đợi trang mới hiện xong, kẻo phím bấm tiếp theo rơi vào thí nghiệm cũ.
+const changeLab = async (p: Page, name: string) => {
+  const link = p.locator('.ml-links').getByRole('link', { name, exact: true })
+  await link.click()
+  await expect(link).toHaveAttribute('aria-current', 'page')
+}
 const errors: string[] = []
 test.beforeEach(async ({ page }) => {
   errors.length = 0

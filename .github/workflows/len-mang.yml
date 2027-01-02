@@ -28,6 +28,10 @@ jobs:
           path: dist-github
 
   giao-dien:
+    # Chia bài kiểm tra thành ba phần chạy cùng lúc cho nhanh.
+    strategy:
+      matrix:
+        phan: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,7 +47,7 @@ jobs:
         run: |
           npx vite preview --outDir dist-github --base=/nvduy-lab/ --host 127.0.0.1 --port 4173 --strictPort &
           timeout 30 bash -c 'until curl -sf -o /dev/null "$LAB_URL"; do sleep 1; done'
-          npm run test:browser
+          npm run test:browser -- --shard=${{ matrix.phan }}/3
         env:
           LAB_URL: http://127.0.0.1:4173/nvduy-lab/
 
