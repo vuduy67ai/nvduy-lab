@@ -1,0 +1,64 @@
+name: Kiểm tra và đưa web lên mạng
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: len-mang-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:github
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-github
+
+  giao-dien:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --only-shell chromium
+      - run: npm run build:github
+      - name: Kiểm tra giao diện trên bản đã build
+        run: |
+          npx vite preview --outDir dist-github --base=/nvduy-lab/ --host 127.0.0.1 --port 4173 --strictPort &
+          timeout 30 bash -c 'until curl -sf -o /dev/null "$LAB_URL"; do sleep 1; done'
+          npm run test:browser
+        env:
+          LAB_URL: http://127.0.0.1:4173/nvduy-lab/
+
+  len-mang:
+    # Chỉ nhánh main mới được đưa lên web. Các nhánh khác dừng ở bước kiểm tra.
+    if: github.ref == 'refs/heads/main'
+    needs: [build, giao-dien]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.dua.outputs.page_url }}
+    steps:
+      - id: dua
+        uses: actions/deploy-pages@v5

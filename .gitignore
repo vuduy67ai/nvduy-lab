@@ -1,7 +1,7 @@
 node_modules/
 dist/
 dist-xampp/
-dist-infinityfree/
+dist-github/
 playwright-report/
 test-results/
 .env*

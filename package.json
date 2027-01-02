@@ -9,7 +9,7 @@
     "test": "vitest run",
     "test:browser": "playwright test",
     "build": "npm run check && vite build",
-    "build:infinityfree": "npm run check && vite build --mode infinityfree --base=/ --outDir=dist-infinityfree",
+    "build:github": "npm run check && vite build --mode github --base=/nvduy-lab/ --outDir=dist-github",
     "build:xampp": "npm run check && vite build --base=/nvduy-lab/ --outDir=dist-xampp",
     "preview": "vite preview"
   },

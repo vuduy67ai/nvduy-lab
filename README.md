@@ -2,7 +2,7 @@
 
 Phòng thí nghiệm thuật toán tương tác của Nguyễn Vũ Duy. Bạn nhập dữ liệu, chạy từng bước và xem thuật toán thay đổi dữ liệu đó ra sao, ngay trên trình duyệt.
 
-**Dùng thử:** <https://nvduylab.42web.io>
+**Dùng thử:** <https://vuduy67ai.github.io/nvduy-lab/>
 
 ## 16 thuật toán
 
@@ -56,12 +56,18 @@ Sau đó mở địa chỉ hiện trong cửa sổ lệnh, thường là <http:/
 | `npm run test:browser` | Kiểm tra giao diện trên Chromium |
 | `npm run build` | Build cho gốc tên miền, xuất ra `dist` |
 | `npm run build:xampp` | Build cho XAMPP, xuất ra `dist-xampp` |
-| `npm run build:infinityfree` | Build cho InfinityFree, xuất ra `dist-infinityfree` |
+| `npm run build:github` | Build cho GitHub Pages, xuất ra `dist-github` |
 | `npm run preview` | Xem thử bản trong `dist` |
 
 Trước khi chạy `test:browser` lần đầu, cài Chromium bằng `npx playwright install chromium`. Để kiểm tra một website đang chạy, đặt biến môi trường `LAB_URL` thành địa chỉ của website, có dấu `/` ở cuối.
 
 ## Triển khai
+
+**GitHub Pages**
+
+Đẩy lên `main` là web tự cập nhật. GitHub Actions chạy test thuật toán, build, kiểm tra giao diện trên Chromium, đạt hết mới đưa lên. Nhánh khác chỉ chạy kiểm tra. Các bước nằm trong `.github/workflows/len-mang.yml`.
+
+Mỗi trang có file HTML riêng với tiêu đề, mô tả và ảnh xem trước, kèm `sitemap.xml` và `404.html`. Khi đổi địa chỉ web, sửa `githubPages` trong `scripts/public-metadata.ts` và `--base` trong `package.json`.
 
 **XAMPP**
 
@@ -71,14 +77,7 @@ Trước khi chạy `test:browser` lần đầu, cài Chromium bằng `npx playw
 
 Bản này dùng đường dẫn cố định `/nvduy-lab/`, nên giữ nguyên tên thư mục. Nếu tải lại trang con bị lỗi 404, kiểm tra `mod_rewrite` và `AllowOverride` của Apache.
 
-**InfinityFree**
-
-1. Chạy `npm run build:infinityfree`.
-2. Chép toàn bộ nội dung trong `dist-infinityfree`, gồm cả `.htaccess`, vào `htdocs` của tên miền.
-
-Bản này cần Apache và PHP 8. File `index.php` chỉ tạo tiêu đề, mô tả, `robots.txt` và `sitemap.xml` theo tên miền. Không cần MySQL.
-
-**Hosting Apache khác**
+**Hosting Apache**
 
 Đặt biến môi trường `LAB_ORIGIN` thành địa chỉ gốc HTTPS, ví dụ `https://example.com`, rồi chạy `npm run build`. Vite sẽ tạo thêm sitemap, robots, ảnh xem trước và HTML riêng cho từng trang.
 
@@ -87,7 +86,7 @@ Bản này cần Apache và PHP 8. File `index.php` chỉ tạo tiêu đề, mô
 ```
 nvduy-lab/
 ├── public/          Logo, phông chữ và .htaccess
-├── scripts/         Tạo metadata và bản build cho InfinityFree
+├── scripts/         Tạo HTML riêng cho từng trang, sitemap và ảnh xem trước
 ├── src/
 │   ├── arrays/      Sắp xếp và tìm kiếm trên dãy số
 │   ├── merge/       Merge Sort

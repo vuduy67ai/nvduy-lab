@@ -72,7 +72,8 @@ export function updateMetadata(pathname: string) {
     ?.setAttribute('content', meta ? 'index,follow' : 'noindex')
   const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')
   if (canonical) {
-    const url = new URL(meta ? path : '/', canonical.href).href
+    const base = import.meta.env.BASE_URL.slice(0, -1)
+    const url = new URL(base + (meta ? path : '/'), canonical.href).href
     canonical.href = url
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url)
   }
